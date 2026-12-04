@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAVI DIGITAL — Login</title>
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel">
+      <div class="brand">LAVI <span>DIGITAL</span></div>
+      <p class="tag">ਤੁਹਾਡੀਆਂ ਡਿਜ਼ਿਟਲ ਸੇਵਾਵਾਂ ਇੱਕੋ ਥਾਂ</p>
+
+      <div id="authArea">
+        <div class="tabs">
+          <button id="loginTab" class="tab active" type="button">Login</button>
+          <button id="signupTab" class="tab" type="button">Create account</button>
+        </div>
+        <form id="authForm">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰ" required>
+          <button id="submitBtn" class="primary" type="submit">Login</button>
+        </form>
+        <p id="message" role="status"></p>
+        <p class="hint">ਨਵਾਂ ਖਾਤਾ ਬਣਾਉਣ ਲਈ Create account ਚੁਣੋ।</p>
+      </div>
+
+      <div id="userArea" hidden>
+        <h2>ਤੁਹਾਡਾ Dashboard</h2>
+        <p id="userEmail"></p>
+        <p class="hint">ਤੁਸੀਂ ਸਫਲਤਾਪੂਰਵਕ Login ਹੋ ਗਏ ਹੋ।</p>
+        <button id="logoutBtn" class="secondary" type="button">Logout</button>
+      </div>
+    </section>
+    <p class="foot">© LAVI DIGITAL</p>
+  </main>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>
