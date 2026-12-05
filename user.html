@@ -3,71 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LAVI DIGITAL - User Dashboard</title>
+<title>LAVI DIGITAL</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial;background:#f2f5fa;margin:0;padding:20px;color:#172033}
-.box{max-width:440px;margin:35px auto;background:white;padding:25px;border-radius:15px;box-shadow:0 3px 18px #ccc}
-h1{text-align:center;color:#155eef}
-input{width:100%;padding:13px;margin:9px 0 15px;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{width:100%;padding:13px;background:#155eef;color:white;border:0;border-radius:8px;font-size:16px;margin-top:8px}
-.detail{background:#f8fafc;padding:13px;margin:12px 0;border-radius:8px;overflow-wrap:anywhere}
-.detail small{display:block;color:#667085}
-.error{color:red}.success{color:green}
+body{margin:0;font-family:Arial;background:#f1f5fb;color:#172033}
+header{background:#155eef;color:white;padding:20px;text-align:center}
+main{max-width:650px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;margin:13px 0;border-radius:14px;box-shadow:0 2px 10px #ddd}
+h2{color:#155eef}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
+button{padding:12px;border:0;border-radius:8px;background:#155eef;color:white;font-size:15px;cursor:pointer}
+.full{width:100%;margin-top:8px}
+.service{display:inline-block;background:#edf3ff;padding:12px;margin:5px;border-radius:9px}
+.price{font-size:25px;color:#087443;font-weight:bold}
+.small{color:#667085;font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="box">
+<header>
 <h1>LAVI DIGITAL</h1>
-
-<section id="loginPanel">
+<p>Study • Entertainment • Daily Tasks</p>
+</header>
+<main>
+<section id="loginPanel" class="card">
 <h2>User Login</h2>
 <form id="loginForm">
-<label>Email</label>
-<input id="email" type="email" required placeholder="Enter Email">
-<label>Password</label>
-<input id="password" type="password" required placeholder="Enter Password">
-<button id="loginBtn">Login</button>
+<input id="email" type="email" placeholder="Email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button class="full" id="loginBtn">Login</button>
 </form>
 <p id="message"></p>
 </section>
 
 <section id="dashboard" hidden>
-<h2>ਤੁਹਾਡਾ Dashboard</h2>
-<p class="success">Login ਸਫਲ ਹੋ ਗਿਆ ਜੀ!</p>
-
-<div class="detail">
-<small>User Name</small>
-<strong id="userName">Loading...</strong>
+<div class="card">
+<h2>ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ!</h2>
+<p id="userName">User</p>
+<p id="userEmail"></p>
+<p class="small">LAVI DIGITAL Member</p>
 </div>
 
-<div class="detail">
-<small>Email</small>
-<strong id="userEmail"></strong>
+<div class="card">
+<h2>📚 Study Zone</h2>
+<div class="service">Daily GK – FREE</div>
+<div class="service">Current Affairs – FREE</div>
+<div class="service">Daily Quiz – FREE</div>
+<div class="service">Premium Study Material</div>
 </div>
 
-<div class="detail">
-<small>Account ID</small>
-<strong id="userId"></strong>
+<div class="card">
+<h2>🎬 Entertainment Zone</h2>
+<div class="service">Free Videos</div>
+<div class="service">Funny Content</div>
+<div class="service">Premium Videos</div>
 </div>
 
-<p id="profileMessage"></p>
-<button id="logoutBtn">Logout</button>
+<div class="card">
+<h2>🎯 Daily Tasks</h2>
+<p>ਰੋਜ਼ਾਨਾ ਨਵੇਂ Tasks ਅਤੇ Quiz ਇੱਥੇ ਮਿਲਣਗੇ।</p>
+<div class="service">Daily Quiz – FREE</div>
+<div class="service">Special Tasks – PREMIUM</div>
+</div>
+
+<div class="card">
+<h2>🏆 Membership Plans</h2>
+<p>Monthly Plan</p>
+<div class="price">₹299</div>
+<p>30 ਦਿਨਾਂ ਦੀ Premium Membership</p>
+<button class="full" onclick="alert('Membership ਲਈ Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਜੀ।')">Monthly Plan ਲਵੋ</button>
+<hr>
+<p>Yearly Plan</p>
+<div class="price">₹799</div>
+<p>1 ਸਾਲ ਦੀ Premium Membership</p>
+<button class="full" onclick="alert('Membership ਲਈ Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਜੀ।')">Yearly Plan ਲਵੋ</button>
+<p class="small">Payment ਦੀ ਪੁਸ਼ਟੀ Admin ਵੱਲੋਂ ਹੋਵੇਗੀ।</p>
+</div>
+
+<div class="card">
+<h2>👤 My Account</h2>
+<p id="userId" class="small"></p>
+<button class="full" id="logoutBtn">Logout</button>
+</div>
 </section>
-</div>
+</main>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import {
-getAuth,signInWithEmailAndPassword,
-onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import {
-getFirestore,doc,getDoc
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-const firebaseConfig = {
+const firebaseConfig={
 apiKey:"AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
 authDomain:"lavi-digital-de5d5.firebaseapp.com",
 projectId:"lavi-digital-de5d5",
@@ -83,18 +109,12 @@ const $=id=>document.getElementById(id);
 
 $("loginForm").addEventListener("submit",async e=>{
 e.preventDefault();
-$("message").textContent="Login ਹੋ ਰਿਹਾ ਹੈ...";
 $("loginBtn").disabled=true;
-
+$("message").textContent="Login ਹੋ ਰਿਹਾ ਹੈ...";
 try{
-await signInWithEmailAndPassword(
-auth,
-$("email").value.trim(),
-$("password").value
-);
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
 $("message").textContent="";
 }catch(error){
-$("message").className="error";
 $("message").textContent="Email ਜਾਂ Password ਗਲਤ ਹੈ।";
 }finally{
 $("loginBtn").disabled=false;
@@ -107,37 +127,23 @@ $("loginPanel").hidden=false;
 $("dashboard").hidden=true;
 return;
 }
-
 $("loginPanel").hidden=true;
 $("dashboard").hidden=false;
-
-$("userEmail").textContent=user.email||"-";
-$("userId").textContent=user.uid;
+$("userEmail").textContent=user.email||"";
 $("userName").textContent=user.email||"User";
-$("profileMessage").textContent="Details ਲੋਡ ਹੋ ਰਹੇ ਹਨ...";
-
+$("userId").textContent="Account ID: "+user.uid;
 try{
-const profile=await getDoc(doc(db,"users",user.uid));
-
-if(profile.exists()){
-const data=profile.data();
-$("userName").textContent=data.name||user.email||"User";
-$("userEmail").textContent=data.email||user.email||"-";
-$("profileMessage").textContent="Account Details ਲੋਡ ਹੋ ਗਏ ਹਨ।";
-$("profileMessage").className="success";
-}else{
-$("profileMessage").textContent="Profile ਨਹੀਂ ਮਿਲੀ। Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ।";
-$("profileMessage").className="error";
+const p=await getDoc(doc(db,"users",user.uid));
+if(p.exists()){
+const d=p.data();
+$("userName").textContent=d.name||user.email||"User";
 }
-}catch(error){
-$("profileMessage").textContent="Firestore permission ਚੈੱਕ ਕਰੋ।";
-$("profileMessage").className="error";
+}catch(e){
+console.log("Profile could not load",e);
 }
 });
 
-$("logoutBtn").addEventListener("click",()=>{
-signOut(auth);
-});
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
 </script>
 </body>
 </html>
