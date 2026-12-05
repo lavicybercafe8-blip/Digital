@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVI DIGITAL - Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172554}
+header{background:#102a56;color:white;padding:20px;text-align:center}
+.container{max-width:900px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 3px 12px #0001}
+h2{color:#174ea6}
+input,textarea,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:1px solid #ccc;font-size:16px}
+button{background:#1556bd;color:white;border:0;font-weight:bold;cursor:pointer}
+.logout{background:#dc2626}
+.item{padding:12px;border-bottom:1px solid #ddd}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>LAVI DIGITAL</h1>
+<p>ADMIN DASHBOARD</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="login">
+<h2>Admin Login</h2>
+<input id="username" placeholder="Admin Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginAdmin()">LOGIN</button>
+<p id="error" style="color:red"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Welcome Admin 👋</h2>
+<p>LAVI DIGITAL Management Panel</p>
+<button class="logout" onclick="logoutAdmin()">LOGOUT</button>
+</div>
+
+<div class="card">
+<h2>Add New Service</h2>
+<input id="serviceName" placeholder="Service Name">
+<textarea id="serviceInfo" placeholder="Service Details"></textarea>
+<input id="servicePrice" placeholder="Service Price">
+<button onclick="addService()">ADD SERVICE</button>
+</div>
+
+<div class="card">
+<h2>All Services</h2>
+<div id="services"></div>
+</div>
+
+<div class="card">
+<h2>Website Information</h2>
+<input id="shopName" placeholder="Shop Name">
+<input id="phone" placeholder="Mobile Number">
+<input id="address" placeholder="Shop Address">
+<button onclick="saveInfo()">SAVE INFORMATION</button>
+</div>
+
+</div>
+</div>
+
+<script>
+const ADMIN_USER="admin";
+const ADMIN_PASS="CHANGE_THIS_PASSWORD";
+
+function loginAdmin(){
+let u=document.getElementById("username").value;
+let p=document.getElementById("password").value;
+
+if(u===ADMIN_USER && p===ADMIN_PASS){
+sessionStorage.setItem("laviAdmin","yes");
+showDashboard();
+}else{
+document.getElementById("error").innerText="Wrong Username or Password";
+}
+}
+
+function showDashboard(){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+loadServices();
+}
+
+function logoutAdmin(){
+sessionStorage.removeItem("laviAdmin");
+location.reload();
+}
+
+function addService(){
+let name=document.getElementById("serviceName").value.trim();
+let info=document.getElementById("serviceInfo").value.trim();
+let price=document.getElementById("servicePrice").value.trim();
+
+if(!name){alert("Enter Service Name");return;}
+
+let data=JSON.parse(localStorage.getItem("laviServices")||"[]");
+data.push({name,info,price});
+localStorage.setItem("laviServices",JSON.stringify(data));
+
+document.getElementById("serviceName").value="";
+document.getElementById("serviceInfo").value="";
+document.getElementById("servicePrice").value="";
+loadServices();
+alert("Service Added");
+}
+
+function loadServices(){
+let data=JSON.parse(localStorage.getItem("laviServices")||"[]");
+document.getElementById("services").innerHTML="";
+
+data.forEach((s,i)=>{
+let div=document.createElement("div");
+div.className="item";
+let title=document.createElement("b");
+title.textContent=s.name;
+let details=document.createElement("p");
+details.textContent=s.info+" | Price: "+s.price;
+let btn=document.createElement("button");
+btn.textContent="DELETE";
+btn.style.background="#dc2626";
+btn.onclick=()=>deleteService(i);
+div.append(title,details,btn);
+document.getElementById("services").appendChild(div);
+});
+}
+
+function deleteService(i){
+if(confirm("Delete this service?")){
+let data=JSON.parse(localStorage.getItem("laviServices")||"[]");
+data.splice(i,1);
+localStorage.setItem("laviServices",JSON.stringify(data));
+loadServices();
+}
+}
+
+function saveInfo(){
+let info={
+name:document.getElementById("shopName").value,
+phone:document.getElementById("phone").value,
+address:document.getElementById("address").value
+};
+localStorage.setItem("laviInfo",JSON.stringify(info));
+alert("Information Saved");
+}
+
+if(sessionStorage.getItem("laviAdmin")==="yes"){
+showDashboard();
+}
+</script>
+</body>
+</html>
