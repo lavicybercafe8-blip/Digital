@@ -2,119 +2,108 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LAVI DIGITAL Admin Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAVI DIGITAL - Admin</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      padding: 20px; font-family: Arial, sans-serif; background: #eef2f7; color: #172554;
-    }
-    .panel {
-      width: 100%; max-width: 430px; background: white; padding: 28px;
-      border-radius: 16px; box-shadow: 0 8px 28px rgba(15,23,42,.12);
-    }
-    h1 { margin: 0 0 6px; text-align: center; }
-    .sub { text-align: center; color: #64748b; margin: 0 0 24px; }
-    label { display: block; margin: 14px 0 6px; font-weight: 600; }
-    input {
-      width: 100%; padding: 13px; border: 1px solid #cbd5e1; border-radius: 9px;
-      font-size: 16px;
-    }
-    button {
-      width: 100%; border: 0; border-radius: 9px; padding: 13px; margin-top: 18px;
-      background: #1d4ed8; color: white; font-size: 16px; font-weight: 700; cursor: pointer;
-    }
-    button.secondary { background: #334155; }
-    #message { min-height: 22px; margin-top: 14px; color: #b91c1c; font-size: 14px; }
-    #dashboard { display: none; }
-    .welcome { background: #eff6ff; border-radius: 10px; padding: 16px; margin-top: 18px; }
-    .small { color: #64748b; font-size: 13px; line-height: 1.5; margin-top: 18px; }
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#172033}
+    .wrap{max-width:1000px;margin:30px auto;padding:16px}.panel{background:#fff;padding:22px;border-radius:14px;box-shadow:0 4px 18px #00000010;margin-bottom:18px}
+    h1,h2{margin-top:0}.muted{color:#667085}.field{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd3df;border-radius:8px;font-size:16px}
+    button{background:#155eef;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:15px;cursor:pointer;margin:4px}
+    button.secondary{background:#475467}.hidden{display:none}.error{color:#b42318}.success{color:#067647}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #eaecf0;overflow-wrap:anywhere}th{background:#f8fafc}
+    .tablewrap{overflow-x:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   </style>
 </head>
 <body>
-  <main class="panel">
-    <section id="login">
-      <h1>LAVI DIGITAL</h1>
-      <p class="sub">Admin Login</p>
-      <form id="loginForm">
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="username" required>
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <button id="loginButton" type="submit">Login</button>
-      </form>
-      <div id="message" role="status" aria-live="polite"></div>
-      <p class="small">Use the admin account already created in Firebase Authentication. There is no public sign-up on this page.</p>
-    </section>
+<div class="wrap">
+  <section id="loginPanel" class="panel">
+    <h1>LAVI DIGITAL</h1><h2>Admin Login</h2>
+    <label>Email</label><input class="field" id="email" type="email" autocomplete="username" placeholder="Admin email">
+    <label>Password</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <button id="loginBtn">Login</button><p id="loginMessage" class="error"></p>
+  </section>
 
-    <section id="dashboard">
-      <h1>LAVI DIGITAL</h1>
-      <p class="sub">Admin Dashboard</p>
-      <div class="welcome">
-        <strong>Welcome, Admin!</strong>
-        <p id="signedInEmail"></p>
-        <p>Login is connected to Firebase Authentication.</p>
-      </div>
-      <button class="secondary" id="logoutButton" type="button">Logout</button>
-      <p class="small">This page currently provides sign-in protection only. Add server-side authorization and database security rules before connecting customer records, requests, or payments.</p>
-    </section>
-  </main>
+  <section id="dashboard" class="hidden">
+    <div class="panel top">
+      <div><h1>Welcome Admin</h1><p class="muted" id="signedInAs"></p></div>
+      <button class="secondary" id="logoutBtn">Logout</button>
+    </div>
+    <div class="panel">
+      <div class="top"><div><h2>Users Management</h2><p class="muted">Firestore 'users' collection vich saved records</p></div><button id="refreshBtn">Refresh Users</button></div>
+      <p id="status" class="muted">Users load ho rahe han...</p>
+      <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Document ID</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+    </div>
+  </section>
+</div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
-      authDomain: "lavi-digital-de5d5.firebaseapp.com",
-      projectId: "lavi-digital-de5d5",
-      storageBucket: "lavi-digital-de5d5.firebasestorage.app",
-      messagingSenderId: "1097018519262",
-      appId: "1:1097018519262:web:dbb73b40cac43a3dc51c4f"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+    authDomain: "lavi-digital-de5d5.firebaseapp.com",
+    projectId: "lavi-digital-de5d5",
+    storageBucket: "lavi-digital-de5d5.firebasestorage.app",
+    messagingSenderId: "1097018519262",
+    appId: "1:1097018519262:web:dbb73b40cac43a3dc51c4f"
+  };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const loginPanel = document.getElementById("loginPanel");
+  const dashboard = document.getElementById("dashboard");
+  const loginMessage = document.getElementById("loginMessage");
+  const status = document.getElementById("status");
+  const usersBody = document.getElementById("usersBody");
 
-    const loginSection = document.getElementById("login");
-    const dashboardSection = document.getElementById("dashboard");
-    const message = document.getElementById("message");
-    const loginButton = document.getElementById("loginButton");
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    loginMessage.textContent = "";
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    if (!email || !password) { loginMessage.textContent = "Email te password pao."; return; }
+    try { await signInWithEmailAndPassword(auth, email, password); }
+    catch (e) { loginMessage.textContent = "Login nahi hoya: " + e.message; }
+  });
 
-    document.getElementById("loginForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      message.textContent = "";
-      loginButton.disabled = true;
-      loginButton.textContent = "Logging in...";
-      try {
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (error) {
-        message.textContent = "Login failed. Email or password check karo.";
-      } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "Login";
-      }
-    });
+  document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+  document.getElementById("refreshBtn").addEventListener("click", loadUsers);
 
-    document.getElementById("logoutButton").addEventListener("click", async () => {
-      await signOut(auth);
-    });
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      loginPanel.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      document.getElementById("signedInAs").textContent = "Signed in: " + user.email;
+      await loadUsers();
+    } else {
+      dashboard.classList.add("hidden");
+      loginPanel.classList.remove("hidden");
+    }
+  });
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginSection.style.display = "none";
-        dashboardSection.style.display = "block";
-        document.getElementById("signedInEmail").textContent = user.email || "";
-      } else {
-        dashboardSection.style.display = "none";
-        loginSection.style.display = "block";
-      }
-    });
-  </script>
+  async function loadUsers() {
+    status.textContent = "Users load ho rahe han...";
+    usersBody.replaceChildren();
+    try {
+      const snap = await getDocs(collection(db, "users"));
+      if (snap.empty) { status.textContent = "Hale users collection vich koi record nahi."; return; }
+      status.textContent = "Total records: " + snap.size;
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const tr = document.createElement("tr");
+        [data.name || "-", data.email || "-", docSnap.id].forEach((value) => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        usersBody.appendChild(tr);
+      });
+    } catch (e) {
+      status.textContent = "Users load nahi hoye: " + e.message + " — Firestore Rules check karniyan paingiyan.";
+    }
+  }
+</script>
 </body>
 </html>
