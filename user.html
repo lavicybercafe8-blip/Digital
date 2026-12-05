@@ -1,34 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pa">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LAVI DIGITAL - User Login</title>
+<title>LAVI DIGITAL - User Dashboard</title>
 <style>
-body{font-family:Arial;background:#f2f5fa;margin:0;padding:20px}
-.box{max-width:400px;margin:50px auto;background:white;padding:25px;border-radius:15px;box-shadow:0 3px 15px #ccc}
+*{box-sizing:border-box}
+body{font-family:Arial;background:#f2f5fa;margin:0;padding:20px;color:#172033}
+.box{max-width:440px;margin:35px auto;background:white;padding:25px;border-radius:15px;box-shadow:0 3px 18px #ccc}
 h1{text-align:center;color:#155eef}
-input{width:100%;padding:13px;margin:10px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{width:100%;padding:13px;background:#155eef;color:white;border:0;border-radius:8px;font-size:16px}
-#message{text-align:center;overflow-wrap:anywhere}
+input{width:100%;padding:13px;margin:9px 0 15px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;background:#155eef;color:white;border:0;border-radius:8px;font-size:16px;margin-top:8px}
+.detail{background:#f8fafc;padding:13px;margin:12px 0;border-radius:8px;overflow-wrap:anywhere}
+.detail small{display:block;color:#667085}
+.error{color:red}.success{color:green}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>LAVI DIGITAL</h1>
+
+<section id="loginPanel">
 <h2>User Login</h2>
-<input id="email" type="email" placeholder="Enter Email">
-<input id="password" type="password" placeholder="Enter Password">
+<form id="loginForm">
+<label>Email</label>
+<input id="email" type="email" required placeholder="Enter Email">
+<label>Password</label>
+<input id="password" type="password" required placeholder="Enter Password">
 <button id="loginBtn">Login</button>
+</form>
 <p id="message"></p>
+</section>
+
+<section id="dashboard" hidden>
+<h2>ਤੁਹਾਡਾ Dashboard</h2>
+<p class="success">Login ਸਫਲ ਹੋ ਗਿਆ ਜੀ!</p>
+
+<div class="detail">
+<small>User Name</small>
+<strong id="userName">Loading...</strong>
+</div>
+
+<div class="detail">
+<small>Email</small>
+<strong id="userEmail"></strong>
+</div>
+
+<div class="detail">
+<small>Account ID</small>
+<strong id="userId"></strong>
+</div>
+
+<p id="profileMessage"></p>
+<button id="logoutBtn">Logout</button>
+</section>
 </div>
 
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
-import {getAuth,signInWithEmailAndPassword}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+getAuth,signInWithEmailAndPassword,
+onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+getFirestore,doc,getDoc
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey:"AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
@@ -41,21 +78,65 @@ appId:"1:1097018519262:web:dbb73b40cac43a3dc51c4f"
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
-document.getElementById("loginBtn").addEventListener("click",async()=>{
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const message=document.getElementById("message");
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+$("message").textContent="Login ਹੋ ਰਿਹਾ ਹੈ...";
+$("loginBtn").disabled=true;
 
-message.textContent="Logging in...";
 try{
-const result=await signInWithEmailAndPassword(auth,email,password);
-message.style.color="green";
-message.textContent="Login successful! Welcome "+result.user.email;
+await signInWithEmailAndPassword(
+auth,
+$("email").value.trim(),
+$("password").value
+);
+$("message").textContent="";
 }catch(error){
-message.style.color="red";
-message.textContent="Login failed: "+error.message;
+$("message").className="error";
+$("message").textContent="Email ਜਾਂ Password ਗਲਤ ਹੈ।";
+}finally{
+$("loginBtn").disabled=false;
 }
+});
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+$("loginPanel").hidden=false;
+$("dashboard").hidden=true;
+return;
+}
+
+$("loginPanel").hidden=true;
+$("dashboard").hidden=false;
+
+$("userEmail").textContent=user.email||"-";
+$("userId").textContent=user.uid;
+$("userName").textContent=user.email||"User";
+$("profileMessage").textContent="Details ਲੋਡ ਹੋ ਰਹੇ ਹਨ...";
+
+try{
+const profile=await getDoc(doc(db,"users",user.uid));
+
+if(profile.exists()){
+const data=profile.data();
+$("userName").textContent=data.name||user.email||"User";
+$("userEmail").textContent=data.email||user.email||"-";
+$("profileMessage").textContent="Account Details ਲੋਡ ਹੋ ਗਏ ਹਨ।";
+$("profileMessage").className="success";
+}else{
+$("profileMessage").textContent="Profile ਨਹੀਂ ਮਿਲੀ। Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ।";
+$("profileMessage").className="error";
+}
+}catch(error){
+$("profileMessage").textContent="Firestore permission ਚੈੱਕ ਕਰੋ।";
+$("profileMessage").className="error";
+}
+});
+
+$("logoutBtn").addEventListener("click",()=>{
+signOut(auth);
 });
 </script>
 </body>
