@@ -2,52 +2,119 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LAVI DIGITAL | Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAVI DIGITAL Admin Login</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5fb;color:#172033}
-    header{background:#14213d;color:#fff;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    header h1{font-size:22px;margin:0}header small{color:#cbd5e1}
-    main{max-width:1100px;margin:28px auto;padding:0 16px}
-    .notice{background:#fff7df;border:1px solid #f2d27a;padding:13px 15px;border-radius:12px;margin-bottom:20px;color:#624b12;font-size:14px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
-    .card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px #1828480c}
-    .card span{color:#64748b;font-size:13px}.card strong{display:block;font-size:25px;margin-top:9px}
-    h2{font-size:18px;margin:26px 0 12px}.actions{display:flex;gap:10px;flex-wrap:wrap}
-    button{border:0;border-radius:9px;padding:12px 16px;background:#2457d6;color:#fff;font-weight:600;cursor:pointer}
-    button.secondary{background:#e8edf8;color:#24324a}
-    .list{background:#fff;border-radius:14px;padding:18px;line-height:1.6;color:#536176}
-    footer{text-align:center;color:#7b8798;font-size:12px;padding:28px}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 20px; font-family: Arial, sans-serif; background: #eef2f7; color: #172554;
+    }
+    .panel {
+      width: 100%; max-width: 430px; background: white; padding: 28px;
+      border-radius: 16px; box-shadow: 0 8px 28px rgba(15,23,42,.12);
+    }
+    h1 { margin: 0 0 6px; text-align: center; }
+    .sub { text-align: center; color: #64748b; margin: 0 0 24px; }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; }
+    input {
+      width: 100%; padding: 13px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%; border: 0; border-radius: 9px; padding: 13px; margin-top: 18px;
+      background: #1d4ed8; color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    #message { min-height: 22px; margin-top: 14px; color: #b91c1c; font-size: 14px; }
+    #dashboard { display: none; }
+    .welcome { background: #eff6ff; border-radius: 10px; padding: 16px; margin-top: 18px; }
+    .small { color: #64748b; font-size: 13px; line-height: 1.5; margin-top: 18px; }
   </style>
 </head>
 <body>
-  <header>
-    <div><h1>LAVI DIGITAL</h1><small>Admin Dashboard</small></div>
-    <small>Admin panel preview</small>
-  </header>
-  <main>
-    <div class="notice"><b>Demo panel:</b> This page is a front-end dashboard only. It is not connected to a secure admin login, database, users, payments, or transactions.</div>
-    <section class="grid">
-      <div class="card"><span>Total Users</span><strong>—</strong></div>
-      <div class="card"><span>New Requests</span><strong>—</strong></div>
-      <div class="card"><span>Website Services</span><strong>—</strong></div>
-      <div class="card"><span>Transactions</span><strong>—</strong></div>
+  <main class="panel">
+    <section id="login">
+      <h1>LAVI DIGITAL</h1>
+      <p class="sub">Admin Login</p>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="loginButton" type="submit">Login</button>
+      </form>
+      <div id="message" role="status" aria-live="polite"></div>
+      <p class="small">Use the admin account already created in Firebase Authentication. There is no public sign-up on this page.</p>
     </section>
-    <h2>Quick actions</h2>
-    <div class="actions">
-      <button onclick="alert('Connect a secure backend to manage users.')">Manage users</button>
-      <button class="secondary" onclick="alert('Connect your service-request database first.')">View requests</button>
-      <button class="secondary" onclick="alert('No payment system is connected.')">Payment records</button>
-    </div>
-    <h2>Admin notes</h2>
-    <div class="list">
-      <b>Next setup steps</b><br>
-      1. Add secure administrator authentication on a server.<br>
-      2. Connect a database with role-based access controls.<br>
-      3. Add service and request management after backend setup.<br>
-      4. Never store passwords, OTPs, or payment details in this HTML file.
-    </div>
+
+    <section id="dashboard">
+      <h1>LAVI DIGITAL</h1>
+      <p class="sub">Admin Dashboard</p>
+      <div class="welcome">
+        <strong>Welcome, Admin!</strong>
+        <p id="signedInEmail"></p>
+        <p>Login is connected to Firebase Authentication.</p>
+      </div>
+      <button class="secondary" id="logoutButton" type="button">Logout</button>
+      <p class="small">This page currently provides sign-in protection only. Add server-side authorization and database security rules before connecting customer records, requests, or payments.</p>
+    </section>
   </main>
-  <footer>© LAVI DIGITAL</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+      authDomain: "lavi-digital-de5d5.firebaseapp.com",
+      projectId: "lavi-digital-de5d5",
+      storageBucket: "lavi-digital-de5d5.firebasestorage.app",
+      messagingSenderId: "1097018519262",
+      appId: "1:1097018519262:web:dbb73b40cac43a3dc51c4f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const loginSection = document.getElementById("login");
+    const dashboardSection = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      loginButton.disabled = true;
+      loginButton.textContent = "Logging in...";
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        message.textContent = "Login failed. Email or password check karo.";
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginSection.style.display = "none";
+        dashboardSection.style.display = "block";
+        document.getElementById("signedInEmail").textContent = user.email || "";
+      } else {
+        dashboardSection.style.display = "none";
+        loginSection.style.display = "block";
+      }
+    });
+  </script>
 </body>
 </html>
