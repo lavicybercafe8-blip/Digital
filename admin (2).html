@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAVI DIGITAL | Admin Panel</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5fb;color:#172033}
+    header{background:#14213d;color:#fff;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    header h1{font-size:22px;margin:0}header small{color:#cbd5e1}
+    main{max-width:1100px;margin:28px auto;padding:0 16px}
+    .notice{background:#fff7df;border:1px solid #f2d27a;padding:13px 15px;border-radius:12px;margin-bottom:20px;color:#624b12;font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+    .card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px #1828480c}
+    .card span{color:#64748b;font-size:13px}.card strong{display:block;font-size:25px;margin-top:9px}
+    h2{font-size:18px;margin:26px 0 12px}.actions{display:flex;gap:10px;flex-wrap:wrap}
+    button{border:0;border-radius:9px;padding:12px 16px;background:#2457d6;color:#fff;font-weight:600;cursor:pointer}
+    button.secondary{background:#e8edf8;color:#24324a}
+    .list{background:#fff;border-radius:14px;padding:18px;line-height:1.6;color:#536176}
+    footer{text-align:center;color:#7b8798;font-size:12px;padding:28px}
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>LAVI DIGITAL</h1><small>Admin Dashboard</small></div>
+    <small>Admin panel preview</small>
+  </header>
+  <main>
+    <div class="notice"><b>Demo panel:</b> This page is a front-end dashboard only. It is not connected to a secure admin login, database, users, payments, or transactions.</div>
+    <section class="grid">
+      <div class="card"><span>Total Users</span><strong>—</strong></div>
+      <div class="card"><span>New Requests</span><strong>—</strong></div>
+      <div class="card"><span>Website Services</span><strong>—</strong></div>
+      <div class="card"><span>Transactions</span><strong>—</strong></div>
+    </section>
+    <h2>Quick actions</h2>
+    <div class="actions">
+      <button onclick="alert('Connect a secure backend to manage users.')">Manage users</button>
+      <button class="secondary" onclick="alert('Connect your service-request database first.')">View requests</button>
+      <button class="secondary" onclick="alert('No payment system is connected.')">Payment records</button>
+    </div>
+    <h2>Admin notes</h2>
+    <div class="list">
+      <b>Next setup steps</b><br>
+      1. Add secure administrator authentication on a server.<br>
+      2. Connect a database with role-based access controls.<br>
+      3. Add service and request management after backend setup.<br>
+      4. Never store passwords, OTPs, or payment details in this HTML file.
+    </div>
+  </main>
+  <footer>© LAVI DIGITAL</footer>
+</body>
+</html>
