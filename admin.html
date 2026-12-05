@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAVI DIGITAL - Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #07111f;
+      color: white;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+    }
+    .panel {
+      background: #111f33;
+      padding: 25px;
+      border-radius: 16px;
+      border: 1px solid #263b58;
+    }
+    h1 { color: #38bdf8; text-align: center; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 0;
+      font-size: 16px;
+    }
+    input { background: #eaf2ff; color: #111; }
+    button {
+      background: #0284c7;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .logout { background: #dc2626; }
+    .stat {
+      background: #1e3350;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      text-align: center;
+    }
+    .number { font-size: 35px; color: #38bdf8; }
+    #dashboard { display: none; }
+    #message { color: #fbbf24; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <h1>LAVI DIGITAL</h1>
+      <h2 style="text-align:center">Admin Login</h2>
+
+      <div id="loginBox">
+        <input id="email" type="email" placeholder="Admin Email">
+        <input id="password" type="password" placeholder="Password">
+        <button id="loginBtn">LOGIN</button>
+      </div>
+
+      <p id="message"></p>
+
+      <div id="dashboard">
+        <h2>Admin Dashboard</h2>
+        <p id="adminEmail"></p>
+
+        <div class="stat">
+          <div>Total Registered Users</div>
+          <div class="number" id="userCount">Loading...</div>
+        </div>
+
+        <button id="refreshBtn">Refresh Users</button>
+        <button class="logout" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    import {
+      getFirestore, doc, getDoc, collection, getCountFromServer
+    } from
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginBox = document.getElementById("loginBox");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        message.textContent = "Email ਅਤੇ password ਭਰੋ।";
+        return;
+      }
+
+      try {
+        message.textContent = "Logging in...";
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        message.textContent = "Login failed: " + error.message;
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        loginBox.style.display = "block";
+        dashboard.style.display = "none";
+        return;
+      }
+
+      try {
+        const adminRef = doc(db, "admins", user.uid);
+        const adminSnap = await getDoc(adminRef);
+
+        if (!adminSnap.exists() || adminSnap.data().active !== true) {
+          message.textContent = "Access denied. Admin permission ਨਹੀਂ ਹੈ।";
+          await signOut(auth);
+          return;
+        }
+
+        loginBox.style.display = "none";
+        dashboard.style.display = "block";
+        message.textContent = "";
+        document.getElementById("adminEmail").textContent = user.email || "";
+        await loadUsers();
+
+      } catch (error) {
+        message.textContent = "Permission error: " + error.message;
+      }
+    });
+
+    async function loadUsers() {
+      const countBox = document.getElementById("userCount");
+      countBox.textContent = "Loading...";
+
+      try {
+        const result = await getCountFromServer(collection(db, "users"));
+        countBox.textContent = result.data().count;
+      } catch (error) {
+        countBox.textContent = "Error";
+        message.textContent = "Users count ਨਹੀਂ ਮਿਲਿਆ: " + error.message;
+      }
+    }
+
+    document.getElementById("refreshBtn").onclick = loadUsers;
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      await signOut(auth);
+      message.textContent = "Logged out.";
+    };
+  </script>
+</body>
+</html>
