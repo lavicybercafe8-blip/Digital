@@ -1,37 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LAVI DIGITAL Admin</title>
-<style>
-body{font-family:Arial;background:#f1f5f9;margin:0;color:#172554}
-header{background:#14213d;color:white;padding:22px;text-align:center}
-main{padding:20px;max-width:800px;margin:auto}
-.card{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 3px 12px #ddd}
-h2{color:#2457d6}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAVI DIGITAL Admin Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 20px; font-family: Arial, sans-serif; background: #eef2f7; color: #172554;
+    }
+    .panel {
+      width: 100%; max-width: 430px; background: white; padding: 28px;
+      border-radius: 16px; box-shadow: 0 8px 28px rgba(15,23,42,.12);
+    }
+    h1 { margin: 0 0 6px; text-align: center; }
+    .sub { text-align: center; color: #64748b; margin: 0 0 24px; }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; }
+    input {
+      width: 100%; padding: 13px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%; border: 0; border-radius: 9px; padding: 13px; margin-top: 18px;
+      background: #1d4ed8; color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    #message { min-height: 22px; margin-top: 14px; color: #b91c1c; font-size: 14px; }
+    #dashboard { display: none; }
+    .welcome { background: #eff6ff; border-radius: 10px; padding: 16px; margin-top: 18px; }
+    .small { color: #64748b; font-size: 13px; line-height: 1.5; margin-top: 18px; }
+  </style>
 </head>
 <body>
-<header>
-<h1>LAVI DIGITAL</h1>
-<p>Admin Dashboard</p>
-</header>
-<main>
-<div class="card">
-<h2>Welcome Admin!</h2>
-<p>Your LAVI DIGITAL admin panel is ready.</p>
-</div>
-<div class="card">
-<h2>Website Management</h2>
-<p>Users: Backend connection pending</p>
-<p>Services: Backend connection pending</p>
-<p>Requests: Backend connection pending</p>
-</div>
-<div class="card">
-<h2>Admin Information</h2>
-<p>Secure login and database setup required.</p>
-</div>
-</main>
+  <main class="panel">
+    <section id="login">
+      <h1>LAVI DIGITAL</h1>
+      <p class="sub">Admin Login</p>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="loginButton" type="submit">Login</button>
+      </form>
+      <div id="message" role="status" aria-live="polite"></div>
+      <p class="small">Use the admin account already created in Firebase Authentication. There is no public sign-up on this page.</p>
+    </section>
+
+    <section id="dashboard">
+      <h1>LAVI DIGITAL</h1>
+      <p class="sub">Admin Dashboard</p>
+      <div class="welcome">
+        <strong>Welcome, Admin!</strong>
+        <p id="signedInEmail"></p>
+        <p>Login is connected to Firebase Authentication.</p>
+      </div>
+      <button class="secondary" id="logoutButton" type="button">Logout</button>
+      <p class="small">This page currently provides sign-in protection only. Add server-side authorization and database security rules before connecting customer records, requests, or payments.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+      authDomain: "lavi-digital-de5d5.firebaseapp.com",
+      projectId: "lavi-digital-de5d5",
+      storageBucket: "lavi-digital-de5d5.firebasestorage.app",
+      messagingSenderId: "1097018519262",
+      appId: "1:1097018519262:web:dbb73b40cac43a3dc51c4f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const loginSection = document.getElementById("login");
+    const dashboardSection = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      loginButton.disabled = true;
+      loginButton.textContent = "Logging in...";
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        message.textContent = "Login failed. Email or password check karo.";
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginSection.style.display = "none";
+        dashboardSection.style.display = "block";
+        document.getElementById("signedInEmail").textContent = user.email || "";
+      } else {
+        dashboardSection.style.display = "none";
+        loginSection.style.display = "block";
+      }
+    });
+  </script>
 </body>
 </html>
