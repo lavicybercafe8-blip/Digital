@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVI DIGITAL ADMIN</title>
+<style>
+body {
+  background:#101827;
+  color:white;
+  font-family:Arial;
+  padding:20px;
+}
+h1 {color:#00e5ff}
+input,button {
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border:0;
+  border-radius:8px;
+}
+button {
+  background:#00c8ff;
+  font-weight:bold;
+}
+.card {
+  background:#1e293b;
+  padding:18px;
+  border-radius:12px;
+}
+</style>
+</head>
+<body>
+
+<h1>LAVI DIGITAL</h1>
+<h2>Admin Panel</h2>
+
+<div class="card">
+<h3>Admin Login</h3>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="msg"></p>
+</div>
+
+<script>
+function login() {
+ const email = document.getElementById("email").value;
+ const password = document.getElementById("password").value;
+
+ if(email === "admin@lavidigital.com" && password === "Lavi@12345") {
+   document.getElementById("msg").innerText =
+   "Welcome Admin! Login successful.";
+ } else {
+   document.getElementById("msg").innerText =
+   "Wrong Email or Password";
+ }
+}
+</script>
+
+</body>
+</html>
