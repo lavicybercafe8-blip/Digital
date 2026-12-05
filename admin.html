@@ -1,128 +1,289 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LAVI DIGITAL - Admin</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#172033}
-    .wrap{max-width:1000px;margin:30px auto;padding:16px}.panel{background:#fff;padding:22px;border-radius:14px;box-shadow:0 4px 18px #00000010;margin-bottom:18px}
-    h1,h2{margin-top:0}.muted{color:#667085}.field{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd3df;border-radius:8px;font-size:16px}
-    button{background:#155eef;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:15px;cursor:pointer;margin:4px}
-    button.secondary{background:#475467}.hidden{display:none}.error{color:#b42318}.success{color:#067647}
-    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #eaecf0;overflow-wrap:anywhere}th{background:#f8fafc}
-    .tablewrap{overflow-x:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVI DIGITAL - Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#172033}
+.wrap{max-width:1000px;margin:25px auto;padding:15px}
+.panel{background:white;padding:22px;border-radius:14px;box-shadow:0 4px 18px #00000010;margin-bottom:18px}
+h1,h2{margin-top:0}
+.muted{color:#667085}
+.field{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd3df;border-radius:8px;font-size:16px}
+button{background:#155eef;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:15px;cursor:pointer;margin:4px}
+button.secondary{background:#475467}
+button.danger{background:#d92d20}
+button:disabled{opacity:.6}
+.hidden{display:none}
+.error{color:#b42318}
+.success{color:#067647}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #eaecf0;overflow-wrap:anywhere}
+th{background:#f8fafc}
+.tablewrap{overflow-x:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <section id="loginPanel" class="panel">
-    <h1>LAVI DIGITAL</h1><h2>Admin Login</h2>
-    <label>Email</label><input class="field" id="email" type="email" autocomplete="username" placeholder="Admin email">
-    <label>Password</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password">
-    <button id="loginBtn">Login</button><p id="loginMessage" class="error"></p>
-  </section>
 
-  <section id="dashboard" class="hidden">
-    <div class="panel top">
-      <div><h1>Welcome Admin</h1><p class="muted" id="signedInAs"></p></div>
-      <button class="secondary" id="logoutBtn">Logout</button>
-    </div>
-    <div class="panel">
-      <div class="top"><div><h2>Users Management</h2><p class="muted">Firestore 'users' collection vich saved records</p></div><button id="refreshBtn">Refresh Users</button></div>
-      <p id="status" class="muted">Users load ho rahe han...</p>
-      <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Document ID</th><th>Action</th></tr></thead><tbody id="usersBody"></tbody></table></div>
-    </div>
-  </section>
+<section id="loginPanel" class="panel">
+<h1>LAVI DIGITAL</h1>
+<h2>Admin Login</h2>
+<label>Email</label>
+<input class="field" id="email" type="email" placeholder="Admin email">
+<label>Password</label>
+<input class="field" id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="loginMessage" class="error"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="panel top">
+<div>
+<h1>Welcome Admin</h1>
+<p class="muted" id="signedInAs"></p>
+</div>
+<button class="secondary" id="logoutBtn">Logout</button>
+</div>
+
+<div class="panel">
+<h2>Add New User</h2>
+<form id="addUserForm">
+<label>User Name</label>
+<input class="field" id="newName" type="text" required placeholder="Enter user name">
+
+<label>Email / Login ID</label>
+<input class="field" id="newEmail" type="email" required placeholder="Enter email">
+
+<label>Password</label>
+<input class="field" id="newPassword" type="password" minlength="6" required placeholder="Minimum 6 characters">
+
+<button type="submit" id="createUserBtn">Create User</button>
+<p id="createUserMessage" class="muted"></p>
+</form>
+</div>
+
+<div class="panel">
+<div class="top">
+<div>
+<h2>Users Management</h2>
+<p class="muted">All registered users</p>
+</div>
+<button id="refreshBtn">Refresh Users</button>
+</div>
+<p id="status" class="muted">Loading users...</p>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Email</th><th>Document ID</th><th>Action</th></tr>
+</thead>
+<tbody id="usersBody"></tbody>
+</table>
+</div>
+</div>
+
+</section>
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
-    authDomain: "lavi-digital-de5d5.firebaseapp.com",
-    projectId: "lavi-digital-de5d5",
-    storageBucket: "lavi-digital-de5d5.firebasestorage.app",
-    messagingSenderId: "1097018519262",
-    appId: "1:1097018519262:web:dbb73b40cac43a3dc51c4f"
-  };
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut,
+createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const loginPanel = document.getElementById("loginPanel");
-  const dashboard = document.getElementById("dashboard");
-  const loginMessage = document.getElementById("loginMessage");
-  const status = document.getElementById("status");
-  const usersBody = document.getElementById("usersBody");
+import {
+getFirestore,
+collection,
+getDocs,
+deleteDoc,
+doc,
+setDoc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-  document.getElementById("loginBtn").addEventListener("click", async () => {
-    loginMessage.textContent = "";
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    if (!email || !password) { loginMessage.textContent = "Email te password pao."; return; }
-    try { await signInWithEmailAndPassword(auth, email, password); }
-    catch (e) { loginMessage.textContent = "Login nahi hoya: " + e.message; }
-  });
+const firebaseConfig = {
+apiKey:"AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+authDomain:"lavi-digital-de5d5.firebaseapp.com",
+projectId:"lavi-digital-de5d5",
+storageBucket:"lavi-digital-de5d5.firebasestorage.app",
+messagingSenderId:"1097018519262",
+appId:"1:1097018519262:web:dbb73b40cac43a3dc51c4f"
+};
 
-  document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-  document.getElementById("refreshBtn").addEventListener("click", loadUsers);
+const ADMIN_EMAIL = "lavicybercafe9@gmail.com";
 
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      loginPanel.classList.add("hidden");
-      dashboard.classList.remove("hidden");
-      document.getElementById("signedInAs").textContent = "Signed in: " + user.email;
-      await loadUsers();
-    } else {
-      dashboard.classList.add("hidden");
-      loginPanel.classList.remove("hidden");
-    }
-  });
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-  async function loadUsers() {
-    status.textContent = "Users load ho rahe han...";
-    usersBody.replaceChildren();
-    try {
-      const snap = await getDocs(collection(db, "users"));
-      if (snap.empty) { status.textContent = "Hale users collection vich koi record nahi."; return; }
-      status.textContent = "Total records: " + snap.size;
-      snap.forEach((docSnap) => {
-        const data = docSnap.data();
-        const tr = document.createElement("tr");
-        [data.name || "-", data.email || "-", docSnap.id].forEach((value) => {
-          const td = document.createElement("td");
-          td.textContent = value;
-          tr.appendChild(td);
-        });
+// Separate app for creating new users
+const secondaryApp = initializeApp(firebaseConfig,"LAVI-USER-CREATION");
+const secondaryAuth = getAuth(secondaryApp);
 
-        const actionTd = document.createElement("td");
-        const deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "Delete";
-        deleteBtn.style.background = "#d92d20";
-        deleteBtn.addEventListener("click", async () => {
-          if (!confirm("Ki tusi eh user record delete karna chaunde ho?")) return;
-          deleteBtn.disabled = true;
-          try {
-            await deleteDoc(doc(db, "users", docSnap.id));
-            status.textContent = "User record delete ho gaya.";
-            await loadUsers();
-          } catch (e) {
-            status.textContent = "Delete nahi hoya: " + e.message + " — Firestore Rules check karo.";
-            deleteBtn.disabled = false;
-          }
-        });
-        actionTd.appendChild(deleteBtn);
-        tr.appendChild(actionTd);
-        usersBody.appendChild(tr);
-      });
-    } catch (e) {
-      status.textContent = "Users load nahi hoye: " + e.message + " — Firestore Rules check karniyan paingiyan.";
-    }
-  }
+const $ = id => document.getElementById(id);
+
+$("loginBtn").addEventListener("click",async()=>{
+$("loginMessage").textContent="";
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(!email || !password){
+$("loginMessage").textContent="Email te password pao.";
+return;
+}
+
+try{
+await signInWithEmailAndPassword(auth,email,password);
+}catch(e){
+$("loginMessage").textContent="Login nahi hoya: "+e.message;
+}
+});
+
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+$("refreshBtn").addEventListener("click",loadUsers);
+
+onAuthStateChanged(auth,async user=>{
+if(user && user.email===ADMIN_EMAIL){
+$("loginPanel").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("signedInAs").textContent="Signed in: "+user.email;
+await loadUsers();
+}else{
+if(user) await signOut(auth);
+$("dashboard").classList.add("hidden");
+$("loginPanel").classList.remove("hidden");
+}
+});
+
+// Create new user
+$("addUserForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const name=$("newName").value.trim();
+const email=$("newEmail").value.trim().toLowerCase();
+const password=$("newPassword").value;
+const message=$("createUserMessage");
+const btn=$("createUserBtn");
+
+message.className="muted";
+message.textContent="Creating user...";
+btn.disabled=true;
+
+let newUser=null;
+
+try{
+if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){
+throw new Error("Admin login required.");
+}
+
+const result=await createUserWithEmailAndPassword(
+secondaryAuth,email,password
+);
+newUser=result.user;
+
+await setDoc(doc(db,"users",newUser.uid),{
+name:name,
+email:email,
+uid:newUser.uid,
+createdAt:serverTimestamp()
+});
+
+await signOut(secondaryAuth);
+
+$("addUserForm").reset();
+message.className="success";
+message.textContent="User successfully created!";
+await loadUsers();
+
+}catch(e){
+message.className="error";
+message.textContent="Error: "+e.message;
+
+if(newUser){
+message.textContent+=" Authentication account was created, but Firestore save failed. Check the users collection.";
+}
+
+try{
+if(secondaryAuth.currentUser){
+await signOut(secondaryAuth);
+}
+}catch(cleanupError){
+console.error(cleanupError);
+}
+}finally{
+btn.disabled=false;
+}
+});
+
+// Load users
+async function loadUsers(){
+$("status").textContent="Loading users...";
+$("usersBody").replaceChildren();
+
+try{
+if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){
+throw new Error("Admin login required.");
+}
+
+const snap=await getDocs(collection(db,"users"));
+
+if(snap.empty){
+$("status").textContent="No users found.";
+return;
+}
+
+$("status").textContent="Total users: "+snap.size;
+
+snap.forEach(docSnap=>{
+const data=docSnap.data();
+const tr=document.createElement("tr");
+
+[data.name||"-",data.email||"-",docSnap.id].forEach(value=>{
+const td=document.createElement("td");
+td.textContent=value;
+tr.appendChild(td);
+});
+
+const actionTd=document.createElement("td");
+const deleteBtn=document.createElement("button");
+
+deleteBtn.textContent="Delete";
+deleteBtn.className="danger";
+
+deleteBtn.addEventListener("click",async()=>{
+if(!confirm("Ki tusi eh user record delete karna chaunde ho?"))return;
+
+deleteBtn.disabled=true;
+
+try{
+await deleteDoc(doc(db,"users",docSnap.id));
+$("status").textContent="User record deleted.";
+await loadUsers();
+}catch(e){
+$("status").textContent="Delete error: "+e.message;
+deleteBtn.disabled=false;
+}
+});
+
+actionTd.appendChild(deleteBtn);
+tr.appendChild(actionTd);
+$("usersBody").appendChild(tr);
+});
+
+}catch(e){
+$("status").textContent="Error: "+e.message;
+}
+}
 </script>
 </body>
 </html>
