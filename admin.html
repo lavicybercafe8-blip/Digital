@@ -31,7 +31,7 @@
     <div class="panel">
       <div class="top"><div><h2>Users Management</h2><p class="muted">Firestore 'users' collection vich saved records</p></div><button id="refreshBtn">Refresh Users</button></div>
       <p id="status" class="muted">Users load ho rahe han...</p>
-      <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Document ID</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Document ID</th><th>Action</th></tr></thead><tbody id="usersBody"></tbody></table></div>
     </div>
   </section>
 </div>
@@ -39,7 +39,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
@@ -98,6 +98,25 @@
           td.textContent = value;
           tr.appendChild(td);
         });
+
+        const actionTd = document.createElement("td");
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.style.background = "#d92d20";
+        deleteBtn.addEventListener("click", async () => {
+          if (!confirm("Ki tusi eh user record delete karna chaunde ho?")) return;
+          deleteBtn.disabled = true;
+          try {
+            await deleteDoc(doc(db, "users", docSnap.id));
+            status.textContent = "User record delete ho gaya.";
+            await loadUsers();
+          } catch (e) {
+            status.textContent = "Delete nahi hoya: " + e.message + " — Firestore Rules check karo.";
+            deleteBtn.disabled = false;
+          }
+        });
+        actionTd.appendChild(deleteBtn);
+        tr.appendChild(actionTd);
         usersBody.appendChild(tr);
       });
     } catch (e) {
