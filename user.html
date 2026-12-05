@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVI DIGITAL - User Login</title>
+<style>
+body{font-family:Arial;background:#f2f5fa;margin:0;padding:20px}
+.box{max-width:400px;margin:50px auto;background:white;padding:25px;border-radius:15px;box-shadow:0 3px 15px #ccc}
+h1{text-align:center;color:#155eef}
+input{width:100%;padding:13px;margin:10px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;background:#155eef;color:white;border:0;border-radius:8px;font-size:16px}
+#message{text-align:center;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>LAVI DIGITAL</h1>
+<h2>User Login</h2>
+<input id="email" type="email" placeholder="Enter Email">
+<input id="password" type="password" placeholder="Enter Password">
+<button id="loginBtn">Login</button>
+<p id="message"></p>
+</div>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {getAuth,signInWithEmailAndPassword}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey:"AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+authDomain:"lavi-digital-de5d5.firebaseapp.com",
+projectId:"lavi-digital-de5d5",
+storageBucket:"lavi-digital-de5d5.firebasestorage.app",
+messagingSenderId:"1097018519262",
+appId:"1:1097018519262:web:dbb73b40cac43a3dc51c4f"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const message=document.getElementById("message");
+
+message.textContent="Logging in...";
+try{
+const result=await signInWithEmailAndPassword(auth,email,password);
+message.style.color="green";
+message.textContent="Login successful! Welcome "+result.user.email;
+}catch(error){
+message.style.color="red";
+message.textContent="Login failed: "+error.message;
+}
+});
+</script>
+</body>
+</html>
