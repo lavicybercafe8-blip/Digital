@@ -5,51 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LAVI DIGITAL</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f1f5fb;color:#172033}
-header{background:#155eef;color:white;padding:20px;text-align:center}main{max-width:650px;margin:20px auto;padding:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5fb;color:#172033}
+header{background:#155eef;color:white;padding:20px;text-align:center}
+main{max-width:650px;margin:20px auto;padding:12px}
 .card{background:white;padding:18px;margin:13px 0;border-radius:14px;box-shadow:0 2px 10px #ddd}
-h2{color:#155eef}input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
+h2{color:#155eef}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
 button{padding:12px;border:0;border-radius:8px;background:#155eef;color:white;font-size:15px;cursor:pointer}
-button:disabled{opacity:.5}.full{width:100%;margin-top:8px}.service{display:inline-block;background:#edf3ff;padding:12px;margin:5px;border-radius:9px}
-.price{font-size:25px;color:#087443;font-weight:bold}.small{color:#667085;font-size:13px}
+button:disabled{opacity:.5}
+.full{width:100%;margin-top:8px}
+.service{display:inline-block;background:#edf3ff;padding:12px;margin:5px;border-radius:9px}
+.price{font-size:25px;color:#087443;font-weight:bold}
+.small{color:#667085;font-size:13px}
 .option{display:block;width:100%;text-align:left;background:#edf3ff;color:#172033;margin:9px 0;border:2px solid transparent}
-.option.selected{border-color:#155eef;background:#dce8ff}.progress{height:9px;background:#e5e7eb;border-radius:10px;overflow:hidden}
-#progressBar{height:100%;width:0;background:#155eef}[hidden]{display:none!important}
+.option.selected{border-color:#155eef;background:#dce8ff}
+.progress{height:9px;background:#e5e7eb;border-radius:10px;overflow:hidden}
+#progressBar{height:100%;width:0;background:#155eef}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><h1>LAVI DIGITAL</h1><p>Study • Entertainment • Daily Tasks</p></header>
 <main>
 <section id="loginPanel" class="card">
-<h2>User Login</h2><form id="loginForm">
+<h2>User Login</h2>
+<form id="loginForm">
 <input id="email" type="email" placeholder="Email" required>
 <input id="password" type="password" placeholder="Password" required>
-<button class="full" id="loginBtn">Login</button></form><p id="message"></p>
+<button class="full" id="loginBtn" type="submit">Login</button>
+</form>
+<p id="message"></p>
 </section>
+
 <section id="dashboard" hidden>
 <div class="card"><h2>ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ!</h2><p id="userName">User</p><p id="userEmail"></p><p class="small">LAVI DIGITAL Member</p></div>
 <div class="card"><h2>📚 Study Zone</h2><div class="service">Daily GK – FREE</div><div class="service">Current Affairs – FREE</div><div class="service">Daily Quiz – FREE</div><div class="service">Premium Study Material</div></div>
-<div class="card"><h2>📝 Daily Quiz – FREE</h2><p>50 ਸਵਾਲ | ਹਰ ਸਹੀ ਜਵਾਬ ਦਾ 1 ਨੰਬਰ</p><p class="small">Punjab GK 15 • India GK 15 • Current Affairs 10 • General Knowledge 10</p><button class="full" id="startQuiz">Quiz ਸ਼ੁਰੂ ਕਰੋ</button></div>
+<div class="card" id="quizCard"><h2>📝 Daily Quiz – FREE</h2><p>50 ਸਵਾਲ | ਹਰ ਸਹੀ ਜਵਾਬ ਦਾ 1 ਨੰਬਰ</p><p class="small">Punjab GK 15 • India GK 15 • Current Affairs 10 • General Knowledge 10</p><button class="full" id="startQuiz" type="button">Quiz ਸ਼ੁਰੂ ਕਰੋ</button></div>
+
 <section id="quizBox" class="card" hidden>
 <h2>🏆 LAVI DIGITAL Quiz</h2><p id="quizCount"></p><p id="quizCategory" class="small"></p>
-<div class="progress"><div id="progressBar"></div></div><h3 id="quizQuestion"></h3><div id="quizOptions"></div>
-<p id="quizMessage" class="small"></p><button class="full" id="nextBtn" disabled>ਅਗਲਾ ਸਵਾਲ</button>
+<div class="progress"><div id="progressBar"></div></div>
+<h3 id="quizQuestion"></h3><div id="quizOptions"></div>
+<p id="quizMessage" class="small"></p>
+<button class="full" id="nextBtn" type="button" disabled>ਅਗਲਾ ਸਵਾਲ</button>
 </section>
-<section id="resultBox" class="card" hidden><h2>🎉 Quiz ਨਤੀਜਾ</h2><h3 id="score"></h3><p id="resultMessage"></p><button class="full" id="retryBtn">ਦੁਬਾਰਾ Quiz ਕਰੋ</button></section>
+
+<section id="resultBox" class="card" hidden>
+<h2>🎉 Quiz ਨਤੀਜਾ</h2><h3 id="score"></h3><p id="resultMessage"></p>
+<button class="full" id="retryBtn" type="button">ਦੁਬਾਰਾ Quiz ਕਰੋ</button>
+</section>
+
 <div class="card"><h2>🎬 Entertainment Zone</h2><div class="service">Free Videos</div><div class="service">Funny Content</div><div class="service">Premium Videos</div><p class="small">ਵੀਡੀਓ ਜਲਦੀ ਜੋੜੀਆਂ ਜਾਣਗੀਆਂ।</p></div>
 <div class="card"><h2>🎯 Daily Tasks</h2><p>ਰੋਜ਼ਾਨਾ ਨਵੇਂ Tasks ਅਤੇ Quiz ਇੱਥੇ ਮਿਲਣਗੇ।</p><div class="service">Daily Quiz – FREE</div><div class="service">Special Tasks – PREMIUM</div></div>
-<div class="card"><h2>🏆 Membership Plans</h2><p>Monthly Plan</p><div class="price">₹299</div><p>30 ਦਿਨਾਂ ਦੀ Premium Membership</p><button class="full" onclick="alert('Membership ਲਈ Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਜੀ।')">Monthly Plan ਲਵੋ</button><hr><p>Yearly Plan</p><div class="price">₹799</div><p>1 ਸਾਲ ਦੀ Premium Membership</p><button class="full" onclick="alert('Membership ਲਈ Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਜੀ।')">Yearly Plan ਲਵੋ</button><p class="small">Payment ਦੀ ਪੁਸ਼ਟੀ Admin ਵੱਲੋਂ ਹੋਵੇਗੀ।</p></div>
-<div class="card"><h2>👤 My Account</h2><p id="userId" class="small"></p><button class="full" id="logoutBtn">Logout</button></div>
-</section></main>
+<div class="card"><h2>🏆 Membership Plans</h2><p>Monthly Plan</p><div class="price">₹299</div><p>30 ਦਿਨਾਂ ਦੀ Premium Membership</p><button class="full" type="button" onclick="alert('Membership ਲਈ Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਜੀ।')">Monthly Plan ਲਵੋ</button><hr><p>Yearly Plan</p><div class="price">₹799</div><p>1 ਸਾਲ ਦੀ Premium Membership</p><button class="full" type="button" onclick="alert('Membership ਲਈ Admin ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਜੀ।')">Yearly Plan ਲਵੋ</button><p class="small">Payment ਦੀ ਪੁਸ਼ਟੀ Admin ਵੱਲੋਂ ਹੋਵੇਗੀ।</p></div>
+<div class="card"><h2>👤 My Account</h2><p id="userId" class="small"></p><button class="full" id="logoutBtn" type="button">Logout</button></div>
+</section>
+</main>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",authDomain:"lavi-digital-de5d5.firebaseapp.com",projectId:"lavi-digital-de5d5",storageBucket:"lavi-digital-de5d5.firebasestorage.app",messagingSenderId:"1097018519262",appId:"1:1097018519262:web:dbb73b40cac43a3dc51c4f"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("message").textContent="Login ਹੋ ਰਿਹਾ ਹੈ...";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("message").textContent="";}catch(e){$("message").textContent="Email ਜਾਂ Password ਗਲਤ ਹੈ।";}finally{$("loginBtn").disabled=false;}});
-onAuthStateChanged(auth,async user=>{if(!user){$("loginPanel").hidden=false;$("dashboard").hidden=true;return;}$("loginPanel").hidden=true;$("dashboard").hidden=false;$("userEmail").textContent=user.email||"";$("userName").textContent=user.email||"User";$("userId").textContent="Account ID: "+user.uid;try{const p=await getDoc(doc(db,"users",user.uid));if(p.exists())$("userName").textContent=p.data().name||user.email||"User";}catch(e){console.log(e);}});
-$("logoutBtn").addEventListener("click",()=>signOut(auth));
+
+const firebaseConfig={
+ apiKey:"AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+ authDomain:"lavi-digital-de5d5.firebaseapp.com",
+ projectId:"lavi-digital-de5d5",
+ storageBucket:"lavi-digital-de5d5.firebasestorage.app",
+ messagingSenderId:"1097018519262",
+ appId:"1:1097018519262:web:dbb73b40cac43a3dc51c4f"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ $("loginBtn").disabled=true;
+ $("message").textContent="Login ਹੋ ਰਿਹਾ ਹੈ...";
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  $("message").textContent="";
+ }catch(error){
+  $("message").textContent="Email ਜਾਂ Password ਗਲਤ ਹੈ।";
+ }finally{$("loginBtn").disabled=false;}
+});
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  $("loginPanel").hidden=false;
+  $("dashboard").hidden=true;
+  return;
+ }
+ $("loginPanel").hidden=true;
+ $("dashboard").hidden=false;
+ $("userEmail").textContent=user.email||"";
+ $("userName").textContent=user.email||"User";
+ $("userId").textContent="Account ID: "+user.uid;
+ try{
+  const profile=await getDoc(doc(db,"users",user.uid));
+  if(profile.exists()) $("userName").textContent=profile.data().name||user.email||"User";
+ }catch(error){console.log("Profile load error:",error);}
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+ try{await signOut(auth);}catch(error){$("message").textContent="Logout ਨਹੀਂ ਹੋ ਸਕਿਆ।";}
+});
+
 const Q=[
 ["Punjab GK","ਪੰਜਾਬ ਦੀ ਰਾਜਧਾਨੀ ਕਿਹੜੀ ਹੈ?",["ਅੰਮ੍ਰਿਤਸਰ","ਚੰਡੀਗੜ੍ਹ","ਲੁਧਿਆਣਾ","ਪਟਿਆਲਾ"],1],
 ["Punjab GK","ਪੰਜਾਬ ਰਾਜ ਦੀ ਸਥਾਪਨਾ ਕਦੋਂ ਹੋਈ?",["1 ਨਵੰਬਰ 1966","15 ਅਗਸਤ 1947","26 ਜਨਵਰੀ 1950","1 ਅਪ੍ਰੈਲ 1960"],0],
@@ -66,6 +128,7 @@ const Q=[
 ["Punjab GK","ਪੰਜਾਬ ਦਾ ਰਾਜ ਪੰਛੀ ਕਿਹੜਾ ਹੈ?",["ਮੋਰ","ਬਾਜ਼","ਤੋਤਾ","ਕਬੂਤਰ"],1],
 ["Punjab GK","ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਨੇ ਖਾਲਸਾ ਪੰਥ ਦੀ ਸਾਜਨਾ ਕਿੱਥੇ ਕੀਤੀ?",["ਅੰਮ੍ਰਿਤਸਰ","ਅਨੰਦਪੁਰ ਸਾਹਿਬ","ਤਲਵੰਡੀ ਸਾਬੋ","ਲੁਧਿਆਣਾ"],1],
 ["Punjab GK","ਮੁਕਤਸਰ ਦਾ ਪੁਰਾਣਾ ਨਾਮ ਕੀ ਸੀ?",["ਖਿਦਰਾਣੇ ਦੀ ਢਾਬ","ਰੋਪੜ","ਸਰਹਿੰਦ","ਗੋਬਿੰਦਗੜ੍ਹ"],0],
+
 ["India GK","ਭਾਰਤ ਦਾ ਸੰਵਿਧਾਨ ਕਦੋਂ ਲਾਗੂ ਹੋਇਆ?",["15 ਅਗਸਤ 1947","26 ਜਨਵਰੀ 1950","26 ਨਵੰਬਰ 1949","2 ਅਕਤੂਬਰ 1950"],1],
 ["India GK","ਭਾਰਤ ਦੇ ਪਹਿਲੇ ਰਾਸ਼ਟਰਪਤੀ ਕੌਣ ਸਨ?",["ਜਵਾਹਰ ਲਾਲ ਨਹਿਰੂ","ਡਾ. ਰਾਜੇਂਦਰ ਪ੍ਰਸਾਦ","ਡਾ. ਅੰਬੇਡਕਰ","ਸਰਦਾਰ ਪਟੇਲ"],1],
 ["India GK","ਭਾਰਤ ਦਾ ਰਾਸ਼ਟਰੀ ਗੀਤ ਕਿਸਨੇ ਲਿਖਿਆ?",["ਬੰਕਿਮ ਚੰਦਰ","ਰਬਿੰਦਰਨਾਥ ਟੈਗੋਰ","ਪ੍ਰੇਮਚੰਦ","ਸੁਭਾਸ਼ ਬੋਸ"],1],
@@ -81,6 +144,7 @@ const Q=[
 ["India GK","ਭਾਰਤ ਦਾ ਰਾਸ਼ਟਰੀ ਫੁੱਲ ਕਿਹੜਾ ਹੈ?",["ਗੁਲਾਬ","ਕਮਲ","ਸੂਰਜਮੁਖੀ","ਚਮੇਲੀ"],1],
 ["India GK","ਭਾਰਤ ਦਾ ਰਾਸ਼ਟਰੀ ਜਲ ਜੀਵ ਕਿਹੜਾ ਹੈ?",["ਸ਼ਾਰਕ","ਗੰਗਾ ਡਾਲਫਿਨ","ਮਗਰਮੱਛ","ਕੱਛੂਆ"],1],
 ["India GK","ਭਾਰਤ ਦਾ ਆਜ਼ਾਦੀ ਦਿਵਸ ਕਦੋਂ ਹੈ?",["26 ਜਨਵਰੀ","15 ਅਗਸਤ","2 ਅਕਤੂਬਰ","14 ਨਵੰਬਰ"],1],
+
 ["Current Affairs","ਚੰਦਰਯਾਨ-3 ਨੇ ਚੰਦਰਮਾ 'ਤੇ ਲੈਂਡਿੰਗ ਕਿਹੜੇ ਸਾਲ ਕੀਤੀ?",["2020","2021","2023","2024"],2],
 ["Current Affairs","ਆਦਿਤਿਆ-L1 ਮਿਸ਼ਨ ਕਿਸ ਦਾ ਅਧਿਐਨ ਕਰਦਾ ਹੈ?",["ਚੰਦਰਮਾ","ਸੂਰਜ","ਮੰਗਲ","ਸ਼ੁੱਕਰ"],1],
 ["Current Affairs","2023 G20 ਸਿਖਰ ਸੰਮੇਲਨ ਕਿਸ ਸ਼ਹਿਰ ਵਿੱਚ ਹੋਇਆ?",["ਮੁੰਬਈ","ਨਵੀਂ ਦਿੱਲੀ","ਚੇਨਈ","ਜੈਪੁਰ"],1],
@@ -91,6 +155,7 @@ const Q=[
 ["Current Affairs","2024 ਵਿੱਚ ਰਾਮ ਮੰਦਰ ਦੀ ਪ੍ਰਾਣ ਪ੍ਰਤਿਸ਼ਠਾ ਕਿੱਥੇ ਹੋਈ?",["ਵਾਰਾਣਸੀ","ਮਥੁਰਾ","ਅਯੁੱਧਿਆ","ਹਰਿਦੁਆਰ"],2],
 ["Current Affairs","2023 ਕ੍ਰਿਕਟ ਵਿਸ਼ਵ ਕੱਪ ਦਾ ਫਾਈਨਲ ਕਿਸਨੇ ਜਿੱਤਿਆ?",["ਭਾਰਤ","ਆਸਟ੍ਰੇਲੀਆ","ਨਿਊਜ਼ੀਲੈਂਡ","ਇੰਗਲੈਂਡ"],1],
 ["Current Affairs","COP28 ਜਲਵਾਯੂ ਸੰਮੇਲਨ 2023 ਕਿੱਥੇ ਹੋਇਆ?",["ਦੁਬਈ","ਪੈਰਿਸ","ਲੰਡਨ","ਦਿੱਲੀ"],0],
+
 ["General Knowledge","ਇੱਕ ਹਫ਼ਤੇ ਵਿੱਚ ਕਿੰਨੇ ਦਿਨ ਹੁੰਦੇ ਹਨ?",["5","6","7","8"],2],
 ["General Knowledge","ਸੂਰਜ ਕਿਸ ਦਿਸ਼ਾ ਤੋਂ ਚੜ੍ਹਦਾ ਹੈ?",["ਪੱਛਮ","ਪੂਰਬ","ਉੱਤਰ","ਦੱਖਣ"],1],
 ["General Knowledge","ਪਾਣੀ ਦਾ ਰਸਾਇਣਕ ਫਾਰਮੂਲਾ ਕੀ ਹੈ?",["CO2","O2","H2O","NaCl"],2],
@@ -102,41 +167,64 @@ const Q=[
 ["General Knowledge","ਪੌਦੇ ਆਪਣਾ ਭੋਜਨ ਕਿਸ ਪ੍ਰਕਿਰਿਆ ਨਾਲ ਬਣਾਉਂਦੇ ਹਨ?",["ਸਾਹ ਲੈਣਾ","ਪ੍ਰਕਾਸ਼ ਸੰਸ਼ਲੇਸ਼ਣ","ਵਾਸ਼ਪੀਕਰਨ","ਪਚਣ"],1],
 ["General Knowledge","ਇੱਕ ਸਾਲ ਵਿੱਚ ਆਮ ਤੌਰ 'ਤੇ ਕਿੰਨੇ ਮਹੀਨੇ ਹੁੰਦੇ ਹਨ?",["10","11","12","13"],2]
 ];
+
 let current=0,score=0,chosen=null;
-function startQuiz(){current=0;score=0;chosen=null;$("quizBox").hidden=false;$("resultBox").hidden=true;$("quizCard").scrollIntoView({behavior:"smooth"});showQuestion();}
+
+function startQuiz(){
+ current=0;score=0;chosen=null;
+ $("quizBox").hidden=false;
+ $("resultBox").hidden=true;
+ $("quizCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+ showQuestion();
+}
+
 function showQuestion(){
-const q=Q[current];chosen=null;
-$("quizCount").textContent="ਸਵਾਲ "+(current+1)+" / "+Q.length;
-$("quizCategory").textContent=q[0];
-$("quizQuestion").textContent=q[1];
-$("progressBar").style.width=((current)/Q.length*100)+"%";
-$("quizMessage").textContent="";
-$("nextBtn").disabled=true;
-$("nextBtn").textContent=current===Q.length-1?"ਨਤੀਜਾ ਵੇਖੋ":"ਅਗਲਾ ਸਵਾਲ";
-$("quizOptions").innerHTML="";
-q[2].forEach((option,i)=>{
-const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+option;
-b.addEventListener("click",()=>{
-chosen=i;
-document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
-b.classList.add("selected");$("nextBtn").disabled=false;
-});
-$("quizOptions").appendChild(b);
-});
+ const q=Q[current];
+ if(!q || !Array.isArray(q[2])){
+  $("quizMessage").textContent="ਇਸ ਸਵਾਲ ਵਿੱਚ ਗਲਤੀ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਪੇਜ Refresh ਕਰੋ।";
+  return;
+ }
+ chosen=null;
+ $("quizCount").textContent="ਸਵਾਲ "+(current+1)+" / "+Q.length;
+ $("quizCategory").textContent=q[0];
+ $("quizQuestion").textContent=q[1];
+ $("progressBar").style.width=(current/Q.length*100)+"%";
+ $("quizMessage").textContent="";
+ $("nextBtn").disabled=true;
+ $("nextBtn").textContent=current===Q.length-1?"ਨਤੀਜਾ ਵੇਖੋ":"ਅਗਲਾ ਸਵਾਲ";
+ $("quizOptions").innerHTML="";
+ q[2].forEach((option,i)=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="option";
+  b.textContent=String.fromCharCode(65+i)+". "+option;
+  b.addEventListener("click",()=>{
+   chosen=i;
+   document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+   b.classList.add("selected");
+   $("nextBtn").disabled=false;
+  });
+  $("quizOptions").appendChild(b);
+ });
 }
+
 function nextQuestion(){
-if(chosen===null)return;
-if(chosen===Q[current][3])score++;
-current++;
-if(current<Q.length)showQuestion();else finishQuiz();
+ if(chosen===null)return;
+ if(chosen===Q[current][3])score++;
+ current++;
+ if(current<Q.length)showQuestion();
+ else finishQuiz();
 }
+
 function finishQuiz(){
-$("quizBox").hidden=true;$("resultBox").hidden=false;
-$("score").textContent="ਤੁਹਾਡੇ ਨੰਬਰ: "+score+" / "+Q.length;
-$("progressBar").style.width="100%";
-$("resultMessage").textContent=score>=40?"ਬਹੁਤ ਵਧੀਆ! ਸ਼ਾਨਦਾਰ ਪ੍ਰਦਰਸ਼ਨ।":score>=25?"ਚੰਗੀ ਕੋਸ਼ਿਸ਼! ਹੋਰ ਅਭਿਆਸ ਕਰੋ।":"ਕੋਈ ਗੱਲ ਨਹੀਂ ਜੀ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।";
-$("resultBox").scrollIntoView({behavior:"smooth"});
+ $("quizBox").hidden=true;
+ $("resultBox").hidden=false;
+ $("score").textContent="ਤੁਹਾਡੇ ਨੰਬਰ: "+score+" / "+Q.length;
+ $("progressBar").style.width="100%";
+ $("resultMessage").textContent=score>=40?"ਬਹੁਤ ਵਧੀਆ! ਸ਼ਾਨਦਾਰ ਪ੍ਰਦਰਸ਼ਨ।":score>=25?"ਚੰਗੀ ਕੋਸ਼ਿਸ਼! ਹੋਰ ਅਭਿਆਸ ਕਰੋ।":"ਕੋਈ ਗੱਲ ਨਹੀਂ ਜੀ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।";
+ $("resultBox").scrollIntoView({behavior:"smooth",block:"start"});
 }
+
 $("startQuiz").addEventListener("click",startQuiz);
 $("nextBtn").addEventListener("click",nextQuestion);
 $("retryBtn").addEventListener("click",startQuiz);
