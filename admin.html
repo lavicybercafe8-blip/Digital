@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pa">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,11 +24,11 @@ th,td{text-align:left;padding:12px;border-bottom:1px solid #eaecf0;overflow-wrap
 th{background:#f8fafc}
 .tablewrap{overflow-x:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:#155eef}
 </style>
 </head>
 <body>
 <div class="wrap">
-
 <section id="loginPanel" class="panel">
 <h1>LAVI DIGITAL</h1>
 <h2>Admin Login</h2>
@@ -41,75 +41,73 @@ th{background:#f8fafc}
 </section>
 
 <section id="dashboard" class="hidden">
-
 <div class="panel top">
-<div>
-<h1>Welcome Admin</h1>
-<p class="muted" id="signedInAs"></p>
-</div>
+<div><h1>Welcome Admin</h1><p class="muted" id="signedInAs"></p></div>
 <button class="secondary" id="logoutBtn">Logout</button>
+</div>
+
+<div class="panel">
+<h2>Upload Study Material (PDF)</h2>
+<p class="muted">All competitive exams ਲਈ PDF notes ਇੱਥੋਂ upload ਕਰੋ। ਵੱਧ ਤੋਂ ਵੱਧ file size 15 MB ਹੈ।</p>
+<form id="materialForm">
+<label>Exam Category</label>
+<select class="field" id="materialCategory" required>
+<option value="">Select exam</option>
+<option>Punjab Police</option><option>PSSSB / Patwari</option>
+<option>SSC</option><option>Railway</option><option>Banking</option>
+<option>Army / Defence</option><option>Teaching Exams</option>
+<option>UPSC / State Exams</option><option>Other Competitive Exams</option>
+</select>
+<label>Subject</label>
+<select class="field" id="materialSubject" required>
+<option value="">Select subject</option>
+<option>Punjab GK</option><option>India GK</option><option>Current Affairs</option>
+<option>Maths</option><option>Reasoning</option><option>Punjabi</option>
+<option>English</option><option>General Science</option><option>Computer</option>
+<option>Mock Test</option><option>Other</option>
+</select>
+<label>PDF Title</label>
+<input class="field" id="materialTitle" type="text" maxlength="100" required placeholder="Example: Punjab GK Notes">
+<label>Select PDF File</label>
+<input class="field" id="materialFile" type="file" accept="application/pdf,.pdf" required>
+<button type="submit" id="uploadBtn">Upload PDF</button>
+<p id="uploadMessage" class="muted"></p>
+</form>
+</div>
+
+<div class="panel">
+<div class="top"><div><h2>Uploaded Study Material</h2><p class="muted">Uploaded PDFs ਦੀ list</p></div><button id="refreshMaterialsBtn">Refresh</button></div>
+<p id="materialsStatus" class="muted">Loading...</p>
+<div class="tablewrap">
+<table><thead><tr><th>Title</th><th>Exam</th><th>Subject</th><th>PDF</th><th>Action</th></tr></thead>
+<tbody id="materialsBody"></tbody></table>
+</div>
 </div>
 
 <div class="panel">
 <h2>Add New User</h2>
 <form id="addUserForm">
-<label>User Name</label>
-<input class="field" id="newName" type="text" required placeholder="Enter user name">
-
-<label>Email / Login ID</label>
-<input class="field" id="newEmail" type="email" required placeholder="Enter email">
-
-<label>Password</label>
-<input class="field" id="newPassword" type="password" minlength="6" required placeholder="Minimum 6 characters">
-
+<label>User Name</label><input class="field" id="newName" type="text" required placeholder="Enter user name">
+<label>Email / Login ID</label><input class="field" id="newEmail" type="email" required placeholder="Enter email">
+<label>Password</label><input class="field" id="newPassword" type="password" minlength="6" required placeholder="Minimum 6 characters">
 <button type="submit" id="createUserBtn">Create User</button>
 <p id="createUserMessage" class="muted"></p>
 </form>
 </div>
 
 <div class="panel">
-<div class="top">
-<div>
-<h2>Users Management</h2>
-<p class="muted">All registered users</p>
-</div>
-<button id="refreshBtn">Refresh Users</button>
-</div>
+<div class="top"><div><h2>Users Management</h2><p class="muted">All registered users</p></div><button id="refreshBtn">Refresh Users</button></div>
 <p id="status" class="muted">Loading users...</p>
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>Name</th><th>Email</th><th>Document ID</th><th>Action</th></tr>
-</thead>
-<tbody id="usersBody"></tbody>
-</table>
+<div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Document ID</th><th>Action</th></tr></thead><tbody id="usersBody"></tbody></table></div>
 </div>
-</div>
-
 </section>
 </div>
 
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
-import {
-getAuth,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut,
-createUserWithEmailAndPassword
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-
-import {
-getFirestore,
-collection,
-getDocs,
-deleteDoc,
-doc,
-setDoc,
-serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,collection,getDocs,deleteDoc,doc,setDoc,serverTimestamp,addDoc} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
 
 const firebaseConfig = {
 apiKey:"AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
@@ -119,170 +117,156 @@ storageBucket:"lavi-digital-de5d5.firebasestorage.app",
 messagingSenderId:"1097018519262",
 appId:"1:1097018519262:web:dbb73b40cac43a3dc51c4f"
 };
+const ADMIN_EMAIL="lavicybercafe9@gmail.com";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const storage=getStorage(app);
+const secondaryApp=initializeApp(firebaseConfig,"LAVI-USER-CREATION");
+const secondaryAuth=getAuth(secondaryApp);
+const $=id=>document.getElementById(id);
 
-const ADMIN_EMAIL = "lavicybercafe9@gmail.com";
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-// Separate app for creating new users
-const secondaryApp = initializeApp(firebaseConfig,"LAVI-USER-CREATION");
-const secondaryAuth = getAuth(secondaryApp);
-
-const $ = id => document.getElementById(id);
+function isAdmin(){return !!auth.currentUser && auth.currentUser.email===ADMIN_EMAIL;}
 
 $("loginBtn").addEventListener("click",async()=>{
 $("loginMessage").textContent="";
-const email=$("email").value.trim();
-const password=$("password").value;
-
-if(!email || !password){
-$("loginMessage").textContent="Email te password pao.";
-return;
-}
-
-try{
-await signInWithEmailAndPassword(auth,email,password);
-}catch(e){
-$("loginMessage").textContent="Login nahi hoya: "+e.message;
-}
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||!password){$("loginMessage").textContent="Email te password pao.";return;}
+try{await signInWithEmailAndPassword(auth,email,password);}
+catch(e){$("loginMessage").textContent="Login nahi hoya: "+e.message;}
 });
-
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
 $("refreshBtn").addEventListener("click",loadUsers);
+$("refreshMaterialsBtn").addEventListener("click",loadMaterials);
 
 onAuthStateChanged(auth,async user=>{
 if(user && user.email===ADMIN_EMAIL){
-$("loginPanel").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
+$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
 $("signedInAs").textContent="Signed in: "+user.email;
-await loadUsers();
+await loadUsers();await loadMaterials();
 }else{
-if(user) await signOut(auth);
-$("dashboard").classList.add("hidden");
-$("loginPanel").classList.remove("hidden");
+if(user)await signOut(auth);
+$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");
 }
 });
 
-// Create new user
+// Upload PDF to Firebase Storage and save its details in Firestore.
+$("materialForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const message=$("uploadMessage"),btn=$("uploadBtn"),file=$("materialFile").files[0];
+message.className="muted";message.textContent="";
+if(!isAdmin()){message.className="error";message.textContent="Admin login required.";return;}
+if(!file){message.className="error";message.textContent="PDF file select karo.";return;}
+if(file.type!=="application/pdf" && !file.name.toLowerCase().endsWith(".pdf")){
+message.className="error";message.textContent="Sirf PDF file upload kar sakde ho.";return;
+}
+if(file.size>15*1024*1024){message.className="error";message.textContent="PDF 15 MB ton chhoti honi chahidi hai.";return;}
+const title=$("materialTitle").value.trim();
+const category=$("materialCategory").value;
+const subject=$("materialSubject").value;
+const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const storagePath="study-materials/"+Date.now()+"_"+safeName;
+btn.disabled=true;message.textContent="Uploading PDF... kirpa karke wait karo.";
+let uploadedRef=null;
+try{
+uploadedRef=ref(storage,storagePath);
+await uploadBytes(uploadedRef,file,{contentType:"application/pdf"});
+const downloadURL=await getDownloadURL(uploadedRef);
+await addDoc(collection(db,"studyMaterials"),{
+title,category,subject,fileName:file.name,downloadURL,storagePath,
+createdAt:serverTimestamp(),createdBy:auth.currentUser.email
+});
+$("materialForm").reset();
+message.className="success";message.textContent="PDF successfully upload ho gayi!";
+await loadMaterials();
+}catch(err){
+message.className="error";
+message.textContent="Upload error: "+err.message;
+if(uploadedRef){try{await deleteObject(uploadedRef);}catch(cleanupErr){console.error(cleanupErr);}}
+}finally{btn.disabled=false;}
+});
+
+async function loadMaterials(){
+$("materialsStatus").textContent="Loading study material...";
+$("materialsBody").replaceChildren();
+try{
+if(!isAdmin())throw new Error("Admin login required.");
+const snap=await getDocs(collection(db,"studyMaterials"));
+if(snap.empty){$("materialsStatus").textContent="Haje koi PDF upload nahi hoi.";return;}
+$("materialsStatus").textContent="Total PDFs: "+snap.size;
+const rows=[];
+snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+rows.forEach(item=>{
+const tr=document.createElement("tr");
+[item.title||"-",item.category||"-",item.subject||"-"].forEach(value=>{
+const td=document.createElement("td");td.textContent=value;tr.appendChild(td);
+});
+const linkTd=document.createElement("td"),link=document.createElement("a");
+link.href=item.downloadURL;link.target="_blank";link.rel="noopener";link.textContent="Open PDF";
+linkTd.appendChild(link);tr.appendChild(linkTd);
+const actionTd=document.createElement("td"),del=document.createElement("button");
+del.textContent="Delete";del.className="danger";
+del.addEventListener("click",async()=>{
+if(!confirm("Ki tusi eh PDF delete karni chaunde ho?"))return;
+del.disabled=true;
+try{
+if(item.storagePath)await deleteObject(ref(storage,item.storagePath));
+await deleteDoc(doc(db,"studyMaterials",item.id));
+$("materialsStatus").textContent="PDF deleted.";
+await loadMaterials();
+}catch(err){$("materialsStatus").textContent="Delete error: "+err.message;del.disabled=false;}
+});
+actionTd.appendChild(del);tr.appendChild(actionTd);$("materialsBody").appendChild(tr);
+});
+}catch(err){$("materialsStatus").textContent="Error: "+err.message;}
+}
+
+// Create new user using the secondary Firebase Auth instance.
 $("addUserForm").addEventListener("submit",async e=>{
 e.preventDefault();
-
-const name=$("newName").value.trim();
-const email=$("newEmail").value.trim().toLowerCase();
-const password=$("newPassword").value;
-const message=$("createUserMessage");
-const btn=$("createUserBtn");
-
-message.className="muted";
-message.textContent="Creating user...";
-btn.disabled=true;
-
+const name=$("newName").value.trim(),email=$("newEmail").value.trim().toLowerCase(),password=$("newPassword").value;
+const message=$("createUserMessage"),btn=$("createUserBtn");
+message.className="muted";message.textContent="Creating user...";btn.disabled=true;
 let newUser=null;
-
 try{
-if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){
-throw new Error("Admin login required.");
-}
-
-const result=await createUserWithEmailAndPassword(
-secondaryAuth,email,password
-);
+if(!isAdmin())throw new Error("Admin login required.");
+const result=await createUserWithEmailAndPassword(secondaryAuth,email,password);
 newUser=result.user;
-
-await setDoc(doc(db,"users",newUser.uid),{
-name:name,
-email:email,
-uid:newUser.uid,
-createdAt:serverTimestamp()
-});
-
-await signOut(secondaryAuth);
-
-$("addUserForm").reset();
-message.className="success";
-message.textContent="User successfully created!";
+await setDoc(doc(db,"users",newUser.uid),{name,email,uid:newUser.uid,createdAt:serverTimestamp()});
+await signOut(secondaryAuth);$("addUserForm").reset();
+message.className="success";message.textContent="User successfully created!";
 await loadUsers();
-
-}catch(e){
-message.className="error";
-message.textContent="Error: "+e.message;
-
-if(newUser){
-message.textContent+=" Authentication account was created, but Firestore save failed. Check the users collection.";
-}
-
-try{
-if(secondaryAuth.currentUser){
-await signOut(secondaryAuth);
-}
-}catch(cleanupError){
-console.error(cleanupError);
-}
-}finally{
-btn.disabled=false;
-}
+}catch(err){
+message.className="error";message.textContent="Error: "+err.message;
+if(newUser)message.textContent+=" Authentication account was created, but Firestore save failed. Check the users collection.";
+try{if(secondaryAuth.currentUser)await signOut(secondaryAuth);}catch(cleanupErr){console.error(cleanupErr);}
+}finally{btn.disabled=false;}
 });
 
-// Load users
 async function loadUsers(){
-$("status").textContent="Loading users...";
-$("usersBody").replaceChildren();
-
+$("status").textContent="Loading users...";$("usersBody").replaceChildren();
 try{
-if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){
-throw new Error("Admin login required.");
-}
-
+if(!isAdmin())throw new Error("Admin login required.");
 const snap=await getDocs(collection(db,"users"));
-
-if(snap.empty){
-$("status").textContent="No users found.";
-return;
-}
-
+if(snap.empty){$("status").textContent="No users found.";return;}
 $("status").textContent="Total users: "+snap.size;
-
 snap.forEach(docSnap=>{
-const data=docSnap.data();
-const tr=document.createElement("tr");
-
+const data=docSnap.data(),tr=document.createElement("tr");
 [data.name||"-",data.email||"-",docSnap.id].forEach(value=>{
-const td=document.createElement("td");
-td.textContent=value;
-tr.appendChild(td);
+const td=document.createElement("td");td.textContent=value;tr.appendChild(td);
 });
-
-const actionTd=document.createElement("td");
-const deleteBtn=document.createElement("button");
-
-deleteBtn.textContent="Delete";
-deleteBtn.className="danger";
-
+const actionTd=document.createElement("td"),deleteBtn=document.createElement("button");
+deleteBtn.textContent="Delete";deleteBtn.className="danger";
 deleteBtn.addEventListener("click",async()=>{
 if(!confirm("Ki tusi eh user record delete karna chaunde ho?"))return;
-
 deleteBtn.disabled=true;
-
-try{
-await deleteDoc(doc(db,"users",docSnap.id));
-$("status").textContent="User record deleted.";
-await loadUsers();
-}catch(e){
-$("status").textContent="Delete error: "+e.message;
-deleteBtn.disabled=false;
-}
+try{await deleteDoc(doc(db,"users",docSnap.id));$("status").textContent="User record deleted.";await loadUsers();}
+catch(err){$("status").textContent="Delete error: "+err.message;deleteBtn.disabled=false;}
 });
-
-actionTd.appendChild(deleteBtn);
-tr.appendChild(actionTd);
-$("usersBody").appendChild(tr);
+actionTd.appendChild(deleteBtn);tr.appendChild(actionTd);$("usersBody").appendChild(tr);
 });
-
-}catch(e){
-$("status").textContent="Error: "+e.message;
-}
+}catch(err){$("status").textContent="Error: "+err.message;}
 }
 </script>
 </body>
