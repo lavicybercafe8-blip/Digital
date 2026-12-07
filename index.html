@@ -1,92 +1,279 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pa">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#081225">
-  <meta name="description" content="LAVI DIGITAL - Learning, rewards, entertainment and job updates in one place.">
-  <title>LAVI DIGITAL</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVI DIGITAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#102b52;color:white;padding:20px;text-align:center}
+header h1{margin:0;color:#fff}
+header p{margin:7px 0 0;color:#cbdcf5}
+.container{max-width:850px;margin:22px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #00000010}
+h2{margin-top:0;color:#163b69}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd5e1;border-radius:8px;font-size:15px}
+button{background:#174b87;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#64748b}
+button.danger{background:#b42318}
+.hidden{display:none}
+.item{border:1px solid #e1e7ef;border-radius:9px;padding:13px;margin:10px 0}
+.item a{color:#1455a0;font-weight:bold}
+.small{font-size:13px;color:#64748b}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1}
+#message{padding:10px;color:#14532d}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">LD</span><span>LAVI <b>DIGITAL</b></span></a>
-    <nav aria-label="Main navigation">
-      <a href="#services">Services</a>
-      <a href="#premium">Premium</a>
-      <a href="#about">About</a>
-    </nav>
-  </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">YOUR DIGITAL WORLD</p>
-        <h1>Learn. Play. <span>Grow.</span></h1>
-        <p class="intro">ਪੜ੍ਹਾਈ, ਮਨੋਰੰਜਨ, ਰੋਜ਼ਾਨਾ ਟਾਸਕ ਅਤੇ ਨੌਕਰੀਆਂ ਦੀ ਜਾਣਕਾਰੀ — ਸਭ ਕੁਝ ਇੱਕੋ ਥਾਂ।</p>
-        <a class="primary-btn" href="#services">Explore Services <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="hero-art" aria-label="Lavi Digital">
-        <div class="orb orb-one"></div><div class="orb orb-two"></div>
-        <div class="app-logo">LD</div>
-        <div class="float-card card-top">✨ Your daily hub</div>
-        <div class="float-card card-bottom">📚 Learn something new</div>
-      </div>
-    </section>
+<header>
+<h1>📚 LAVI DIGITAL</h1>
+<p>Digital Education & Study Material Portal</p>
+</header>
 
-    <section class="section" id="services">
-      <div class="section-heading">
-        <div><p class="eyebrow">WHAT YOU CAN DO</p><h2>Explore our services</h2></div>
-        <p>Choose a section to explore. More features will be added as the platform develops.</p>
-      </div>
-      <div class="service-grid">
-        <article class="service-card">
-          <div class="service-icon purple">🎁</div><h3>Rewards & Tasks</h3>
-          <p>Daily activities and reward information.</p>
-          <span class="coming">Coming soon</span>
-        </article>
-        <article class="service-card">
-          <div class="service-icon blue">📚</div><h3>Quiz & Education</h3>
-          <p>Punjab GK, practice quizzes and learning resources.</p>
-          <span class="coming">Coming soon</span>
-        </article>
-        <article class="service-card">
-          <div class="service-icon orange">🎬</div><h3>Entertainment</h3>
-          <p>Videos, fun activities and entertainment.</p>
-          <span class="coming">Coming soon</span>
-        </article>
-        <article class="service-card">
-          <div class="service-icon green">📰</div><h3>Jobs & Updates</h3>
-          <p>Government job notices and useful updates.</p>
-          <span class="coming">Coming soon</span>
-        </article>
-      </div>
-    </section>
+<div class="container">
 
-    <section class="ad-slot" aria-label="Advertisement placeholder">
-      <span class="ad-label">ADVERTISEMENT SPACE</span>
-      <p>Ads will appear here after an approved ad network is connected.</p>
-    </section>
+<div id="auth" class="card">
+<h2>Login / Registration</h2>
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+<div class="tabs">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="register()">Register</button>
+</div>
+<p class="small">Student ਆਪਣੀ Email ਨਾਲ Registration ਕਰ ਸਕਦੇ ਹਨ।</p>
+</div>
 
-    <section class="premium" id="premium">
-      <div>
-        <p class="eyebrow">UPGRADE YOUR EXPERIENCE</p>
-        <h2>LAVI DIGITAL Premium</h2>
-        <p>Premium membership plans are displayed for preview. Online payment and subscription activation are not connected yet.</p>
-      </div>
-      <div class="plans">
-        <div class="plan"><span>Monthly</span><strong>₹299</strong><small>per month</small></div>
-        <div class="plan featured"><span>Yearly</span><strong>₹799</strong><small>per year</small></div>
-      </div>
-    </section>
+<div id="dashboard" class="hidden">
+<div class="card">
+<h2 id="welcome">Welcome</h2>
+<p id="role"></p>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
 
-    <section class="about" id="about">
-      <h2>About LAVI DIGITAL</h2>
-      <p>A single platform concept bringing learning, entertainment, useful updates and reward activities together.</p>
-    </section>
-  </main>
+<div id="admin" class="hidden">
+<div class="card">
+<h2>Admin Panel</h2>
+<h3>ਨਵੀਂ Exam Category ਬਣਾਓ</h3>
+<input id="categoryName" placeholder="Exam Category">
+<button onclick="addCategory()">Add Category</button>
+</div>
 
-  <footer><span>© <span id="year"></span> LAVI DIGITAL</span><span>Made for learning and growth.</span></footer>
-  <script src="script.js"></script>
+<div class="card">
+<h3>Study Material Upload (PDF Link)</h3>
+<select id="materialCategory">
+<option value="">Select Exam Category</option>
+</select>
+<input id="subject" placeholder="Subject">
+<input id="title" placeholder="Study Material Title">
+<input id="pdfUrl" type="url" placeholder="PDF Link (https://...)">
+<button onclick="addMaterial()">Add Study Material</button>
+</div>
+</div>
+
+<div class="card">
+<h2>📖 Study Material</h2>
+<select id="filterCategory" onchange="loadMaterials()">
+<option value="">All Exam Categories</option>
+</select>
+<div id="materials">Loading...</div>
+</div>
+</div>
+
+<p id="message"></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+  authDomain: "lavi-digital-de5d5.firebaseapp.com",
+  projectId: "lavi-digital-de5d5",
+  storageBucket: "lavi-digital-de5d5.firebasestorage.app",
+  messagingSenderId: "1097018519262",
+  appId: "1:1097018519262:web:dbb73b40cac43a3dc51c4f",
+  measurementId: "G-7ZQFZ5XSDZ"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ADMIN_EMAIL = "lavicybercafe9@gmail.com";
+let isAdmin = false;
+
+function msg(text){
+ document.getElementById("message").textContent=text;
+}
+
+function login(){
+ const e=email.value.trim(),p=password.value;
+ if(!e||!p)return msg("Email ਅਤੇ Password ਭਰੋ");
+ auth.signInWithEmailAndPassword(e,p)
+ .catch(err=>msg(err.message));
+}
+
+function register(){
+ const e=email.value.trim(),p=password.value;
+ if(!e||!p)return msg("Email ਅਤੇ Password ਭਰੋ");
+ auth.createUserWithEmailAndPassword(e,p)
+ .then(()=>msg("Registration successful"))
+ .catch(err=>msg(err.message));
+}
+
+function logout(){auth.signOut();}
+
+auth.onAuthStateChanged(async user=>{
+ authBox("auth",!user);
+ authBox("dashboard",!!user);
+
+ if(!user)return;
+
+ isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+ document.getElementById("welcome").textContent="Welcome: "+user.email;
+ document.getElementById("role").textContent=isAdmin?"Administrator":"Student";
+
+ authBox("admin",isAdmin);
+ await loadCategories();
+ await loadMaterials();
+});
+
+function authBox(id,show){
+ document.getElementById(id).classList.toggle("hidden",!show);
+}
+
+async function addCategory(){
+ if(!isAdmin)return msg("Admin access required");
+ const name=document.getElementById("categoryName").value.trim();
+ if(!name)return msg("Category name ਲਿਖੋ");
+
+ try{
+ await db.collection("categories").add({
+ name:name,
+ createdAt:firebase.firestore.FieldValue.serverTimestamp()
+ });
+ document.getElementById("categoryName").value="";
+ msg("Category successfully added");
+ await loadCategories();
+ }catch(e){msg(e.message);}
+}
+
+async function loadCategories(){
+ const snap=await db.collection("categories").orderBy("name").get();
+ const selects=["materialCategory","filterCategory"];
+
+ selects.forEach(id=>{
+ const el=document.getElementById(id);
+ const first=id==="filterCategory"?"All Exam Categories":"Select Exam Category";
+ el.innerHTML='<option value="">'+first+'</option>';
+ snap.forEach(doc=>{
+ const op=document.createElement("option");
+ op.value=doc.id;
+ op.textContent=doc.data().name;
+ el.appendChild(op);
+ });
+ });
+}
+
+async function addMaterial(){
+ if(!isAdmin)return msg("Admin access required");
+
+ const category=document.getElementById("materialCategory").value;
+ const subject=document.getElementById("subject").value.trim();
+ const title=document.getElementById("title").value.trim();
+ const url=document.getElementById("pdfUrl").value.trim();
+
+ if(!category||!subject||!title||!url)
+ return msg("ਸਾਰੀ ਜਾਣਕਾਰੀ ਭਰੋ");
+
+ try{
+ const parsed=new URL(url);
+ if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")
+ return msg("Valid PDF link ਦਿਓ");
+
+ await db.collection("materials").add({
+ categoryId:category,
+ subject:subject,
+ title:title,
+ pdfUrl:url,
+ createdAt:firebase.firestore.FieldValue.serverTimestamp()
+ });
+
+ document.getElementById("subject").value="";
+ document.getElementById("title").value="";
+ document.getElementById("pdfUrl").value="";
+ msg("Study Material successfully added");
+ await loadMaterials();
+ }catch(e){msg(e.message);}
+}
+
+async function loadMaterials(){
+ const box=document.getElementById("materials");
+ box.textContent="Loading...";
+
+ try{
+ let query=db.collection("materials").orderBy("createdAt","desc");
+ const selected=document.getElementById("filterCategory").value;
+ if(selected)query=query.where("categoryId","==",selected);
+
+ const snap=await query.get();
+ box.innerHTML="";
+
+ if(snap.empty){
+ box.textContent="ਹਾਲੇ ਕੋਈ Study Material ਨਹੀਂ ਹੈ।";
+ return;
+ }
+
+ const cats=await db.collection("categories").get();
+ const names={};
+ cats.forEach(d=>names[d.id]=d.data().name);
+
+ snap.forEach(doc=>{
+ const d=doc.data();
+ const item=document.createElement("div");
+ item.className="item";
+
+ const heading=document.createElement("h3");
+ heading.textContent=d.title;
+
+ const info=document.createElement("p");
+ info.textContent=(names[d.categoryId]||"Category")+" | "+d.subject;
+
+ const link=document.createElement("a");
+ link.href=d.pdfUrl;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ link.textContent="Open PDF";
+
+ item.append(heading,info,link);
+
+ if(isAdmin){
+ const del=document.createElement("button");
+ del.className="danger";
+ del.textContent="Delete Material";
+ del.onclick=()=>deleteMaterial(doc.id);
+ item.appendChild(del);
+ }
+ box.appendChild(item);
+ });
+ }catch(e){box.textContent=e.message;}
+}
+
+async function deleteMaterial(id){
+ if(!isAdmin)return;
+ if(!confirm("ਕੀ ਇਹ Material Delete ਕਰਨਾ ਹੈ?"))return;
+ try{
+ await db.collection("materials").doc(id).delete();
+ msg("Material deleted");
+ await loadMaterials();
+ }catch(e){msg(e.message);}
+}
+</script>
 </body>
 </html>
