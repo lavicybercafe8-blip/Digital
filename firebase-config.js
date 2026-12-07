@@ -1,10 +1,8 @@
-// Firebase web configuration for LAVI DIGITAL
 export const firebaseConfig = {
-  apiKey: "AIzaSyDrLfZ4xJyBN_r66R6CjHtE2wNu-w5qytM",
-  authDomain: "lavi-digital-2ed16.firebaseapp.com",
-  projectId: "lavi-digital-2ed16",
-  storageBucket: "lavi-digital-2ed16.firebasestorage.app",
-  messagingSenderId: "223554004150",
-  appId: "1:223554004150:web:b3d31d33160c593361b217",
-  measurementId: "G-2WZFDM49PW"
+  apiKey: "AIzaSyD5Q7eTx7Y4-TLmD8mftBUdrZM4CP9VObg",
+  authDomain: "lavi-digital-de5d5.firebaseapp.com",
+  projectId: "lavi-digital-de5d5",
+  storageBucket: "lavi-digital-de5d5.firebasestorage.app",
+  messagingSenderId: "1097018519262",
+  appId: "1:1097018519262:web:dbb73b40cac43a3dc51c4f"
 };
